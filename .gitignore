@@ -46,6 +46,10 @@ playground.xcworkspace
 # hence it is not needed unless you have added a package configuration file to your project
 # .swiftpm
 
+# Xcode project: only track the pbxproj, ignore Xcode-generated user data / workspaces
+WigPlay.xcodeproj/*
+!WigPlay.xcodeproj/project.pbxproj
+
 .build/
 
 # CocoaPods

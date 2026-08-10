@@ -1,0 +1,419 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+		F0D8C3B1D67F04891BF5A891 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlay/GalleryView.swift"; sourceTree = "<group>"; };
+		F3ED98110070841279176C47 /* GameHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlay/GameHostView.swift"; sourceTree = "<group>"; };
+		F241E352127EE4C288622ACA /* WigPlayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlay/WigPlayApp.swift"; sourceTree = "<group>"; };
+		F6589EE270A474B6B8CEF8AE /* WigPlayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayWidget/WigPlayWidget.swift"; sourceTree = "<group>"; };
+		FACFC37A081CC4E6D83F11D6 /* WigPlayWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayWidget/WigPlayWidgetBundle.swift"; sourceTree = "<group>"; };
+		FB9047E6EE34944D899F5E4C /* AppGroupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/AppGroupStore.swift"; sourceTree = "<group>"; };
+		F6747C6F03FB24E2EB6558BB /* BuiltinTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/BuiltinTemplates.swift"; sourceTree = "<group>"; };
+		FC90CBAD5F38748ADAF4BA52 /* GridPosition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/GridPosition.swift"; sourceTree = "<group>"; };
+		FB22DDECEC3CE4C0693C8C76 /* GomokuGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/Models/Gomoku/GomokuGame.swift"; sourceTree = "<group>"; };
+		FED7A7AEA462241F4A03F371 /* GomokuTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/Models/Gomoku/GomokuTemplate.swift"; sourceTree = "<group>"; };
+		FE4177C49A1C046BB8CC1153 /* LightBoardGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/Models/LightBoard/LightBoardGame.swift"; sourceTree = "<group>"; };
+		FBDB20AF013BA42B5B81AD12 /* LightBoardTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/Models/LightBoard/LightBoardTemplate.swift"; sourceTree = "<group>"; };
+		F5378C2F43FF54739BA1405C /* StateSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/StateSync.swift"; sourceTree = "<group>"; };
+		FF566DB7073D24FF48706A6F /* TemplateRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/TemplateRegistry.swift"; sourceTree = "<group>"; };
+		FAE648F8381BB4BAFA6E5121 /* WidgetConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/WidgetConstants.swift"; sourceTree = "<group>"; };
+		FBB85D491D09141D3A98FDC1 /* WidgetTapIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/WidgetTapIntent.swift"; sourceTree = "<group>"; };
+		F53010D12B41D4FF2871EF7A /* WidgetTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WigPlayShared/WidgetTemplate.swift"; sourceTree = "<group>"; };
+		F36BA3D1B11F049688A9C218 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "WigPlay/Info.plist"; sourceTree = "<group>"; };
+		FE9B374E849BF4EB8B7DC77F /* WigPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "WigPlay/WigPlay.entitlements"; sourceTree = "<group>"; };
+		FDB1769207FC446939DE751F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "WigPlayWidget/Info.plist"; sourceTree = "<group>"; };
+		F290DF1FDE6244158807C26C /* WigPlayWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "WigPlayWidget/WigPlayWidget.entitlements"; sourceTree = "<group>"; };
+		P45CA6DABC05B4511AD61A2A /* WigPlay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "WigPlay.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		P643509D9DEDA468E88EB042 /* WigPlayWidget.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; path = "WigPlayWidget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		S6379DAD0BED043DB8C1839B /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D8C3B1D67F04891BF5A891 /* GalleryView.swift */; };
+		SCD46BB3D925A4278A2986DA /* GameHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3ED98110070841279176C47 /* GameHostView.swift */; };
+		S7560A3A046064F6681BB097 /* WigPlayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F241E352127EE4C288622ACA /* WigPlayApp.swift */; };
+		S7F74ED2BEADB4BFAB1AE567 /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9047E6EE34944D899F5E4C /* AppGroupStore.swift */; };
+		S883D8408B35E49088B5EC40 /* BuiltinTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6747C6F03FB24E2EB6558BB /* BuiltinTemplates.swift */; };
+		SE8E50CCBCE954D5EB563188 /* GridPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC90CBAD5F38748ADAF4BA52 /* GridPosition.swift */; };
+		S2FFABADA120A4284988AF6A /* GomokuGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB22DDECEC3CE4C0693C8C76 /* GomokuGame.swift */; };
+		S5A825086679944CF85D21E9 /* GomokuTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FED7A7AEA462241F4A03F371 /* GomokuTemplate.swift */; };
+		S4CD57DA790CA4A9390F37CB /* LightBoardGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4177C49A1C046BB8CC1153 /* LightBoardGame.swift */; };
+		SE9A12FA5DF5B4317AC933C6 /* LightBoardTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBDB20AF013BA42B5B81AD12 /* LightBoardTemplate.swift */; };
+		S10D140A22AF146599E590DC /* StateSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5378C2F43FF54739BA1405C /* StateSync.swift */; };
+		S34557C3FF26A4FD38601B7F /* TemplateRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF566DB7073D24FF48706A6F /* TemplateRegistry.swift */; };
+		S6795B474D765417E84CEA87 /* WidgetConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE648F8381BB4BAFA6E5121 /* WidgetConstants.swift */; };
+		S43377583A6CA4BDAB1B21E4 /* WidgetTapIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB85D491D09141D3A98FDC1 /* WidgetTapIntent.swift */; };
+		SA379AFC3EFAD4BEFA2F5EED /* WidgetTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53010D12B41D4FF2871EF7A /* WidgetTemplate.swift */; };
+		SBE42BF5399F54656AB6B6D7 /* WigPlayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6589EE270A474B6B8CEF8AE /* WigPlayWidget.swift */; };
+		S0DE41FF5E5A94DCB828A902 /* WigPlayWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACFC37A081CC4E6D83F11D6 /* WigPlayWidgetBundle.swift */; };
+		S3D26B12EEFDF4FFF992822A /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9047E6EE34944D899F5E4C /* AppGroupStore.swift */; };
+		SCAFA77330F0A41FB8C9CAC4 /* BuiltinTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6747C6F03FB24E2EB6558BB /* BuiltinTemplates.swift */; };
+		S982035E820044FA5B08D48C /* GridPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC90CBAD5F38748ADAF4BA52 /* GridPosition.swift */; };
+		S5DFA3CB4A8D142DFA4C88DF /* GomokuGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB22DDECEC3CE4C0693C8C76 /* GomokuGame.swift */; };
+		S47E43294AE6E4B33BFD7D53 /* GomokuTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FED7A7AEA462241F4A03F371 /* GomokuTemplate.swift */; };
+		S94B92AEB30A84D559793CDC /* LightBoardGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4177C49A1C046BB8CC1153 /* LightBoardGame.swift */; };
+		S77EF8D7D68E2440CACEE1FF /* LightBoardTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBDB20AF013BA42B5B81AD12 /* LightBoardTemplate.swift */; };
+		SA9A186CC2D924EC7BCB93B4 /* StateSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5378C2F43FF54739BA1405C /* StateSync.swift */; };
+		SC9944390B9054B49B9B6B50 /* TemplateRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF566DB7073D24FF48706A6F /* TemplateRegistry.swift */; };
+		SFF78F6980C414C0EBC360C6 /* WidgetConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE648F8381BB4BAFA6E5121 /* WidgetConstants.swift */; };
+		SF952A3646FB5429ABD6EE6C /* WidgetTapIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB85D491D09141D3A98FDC1 /* WidgetTapIntent.swift */; };
+		S719977D75F0F4F41B42D79A /* WidgetTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53010D12B41D4FF2871EF7A /* WidgetTemplate.swift */; };
+		S3F6E3EEDA2114E31804122E /* WigPlayWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = P643509D9DEDA468E88EB042 /* WigPlayWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		G81F0CE7A898B4D7FA4192CC /* WigPlay */ = {
+				isa = PBXGroup;
+				children = (
+				F0D8C3B1D67F04891BF5A891,
+				F3ED98110070841279176C47,
+				F241E352127EE4C288622ACA,
+				F36BA3D1B11F049688A9C218,
+				FE9B374E849BF4EB8B7DC77F,
+			);
+				sourceTree = "<group>";
+				name = WigPlay;
+			};
+		GEB5BF362F12449E49C51BAA /* WigPlayWidget */ = {
+				isa = PBXGroup;
+				children = (
+				F6589EE270A474B6B8CEF8AE,
+				FACFC37A081CC4E6D83F11D6,
+				FDB1769207FC446939DE751F,
+				F290DF1FDE6244158807C26C,
+			);
+				sourceTree = "<group>";
+				name = WigPlayWidget;
+			};
+		G0CB705CA08FD4A108984FB9 /* WigPlayShared */ = {
+				isa = PBXGroup;
+				children = (
+				FB9047E6EE34944D899F5E4C,
+				F6747C6F03FB24E2EB6558BB,
+				FC90CBAD5F38748ADAF4BA52,
+				FB22DDECEC3CE4C0693C8C76,
+				FED7A7AEA462241F4A03F371,
+				FE4177C49A1C046BB8CC1153,
+				FBDB20AF013BA42B5B81AD12,
+				F5378C2F43FF54739BA1405C,
+				FF566DB7073D24FF48706A6F,
+				FAE648F8381BB4BAFA6E5121,
+				FBB85D491D09141D3A98FDC1,
+				F53010D12B41D4FF2871EF7A,
+			);
+				sourceTree = "<group>";
+				name = WigPlayShared;
+			};
+		GEAFD7F062ED44FD6A5333FA /* Products */ = {
+				isa = PBXGroup;
+				children = (
+				P45CA6DABC05B4511AD61A2A,
+				P643509D9DEDA468E88EB042,
+			);
+				sourceTree = "<group>";
+				name = Products;
+			};
+		G08B38665DB6140C3AD161E2 = {
+				isa = PBXGroup;
+				children = (
+				G81F0CE7A898B4D7FA4192CC,
+				GEB5BF362F12449E49C51BAA,
+				G0CB705CA08FD4A108984FB9,
+				GEAFD7F062ED44FD6A5333FA,
+			);
+				sourceTree = "<group>";
+			};
+		B881AE23D12B24310A7C98E8 /* Sources */ = {
+				isa = PBXSourcesBuildPhase;
+				buildActionMask = 2147483647;
+				files = (
+					S6379DAD0BED043DB8C1839B,
+					SCD46BB3D925A4278A2986DA,
+					S7560A3A046064F6681BB097,
+					S7F74ED2BEADB4BFAB1AE567,
+					S883D8408B35E49088B5EC40,
+					SE8E50CCBCE954D5EB563188,
+					S2FFABADA120A4284988AF6A,
+					S5A825086679944CF85D21E9,
+					S4CD57DA790CA4A9390F37CB,
+					SE9A12FA5DF5B4317AC933C6,
+					S10D140A22AF146599E590DC,
+					S34557C3FF26A4FD38601B7F,
+					S6795B474D765417E84CEA87,
+					S43377583A6CA4BDAB1B21E4,
+					SA379AFC3EFAD4BEFA2F5EED,
+				);
+				runOnlyForDeploymentPostprocessing = 0;
+			};
+		BBF4AB64387D749C896A1A9F /* Sources */ = {
+				isa = PBXSourcesBuildPhase;
+				buildActionMask = 2147483647;
+				files = (
+					SBE42BF5399F54656AB6B6D7,
+					S0DE41FF5E5A94DCB828A902,
+					S3D26B12EEFDF4FFF992822A,
+					SCAFA77330F0A41FB8C9CAC4,
+					S982035E820044FA5B08D48C,
+					S5DFA3CB4A8D142DFA4C88DF,
+					S47E43294AE6E4B33BFD7D53,
+					S94B92AEB30A84D559793CDC,
+					S77EF8D7D68E2440CACEE1FF,
+					SA9A186CC2D924EC7BCB93B4,
+					SC9944390B9054B49B9B6B50,
+					SFF78F6980C414C0EBC360C6,
+					SF952A3646FB5429ABD6EE6C,
+					S719977D75F0F4F41B42D79A,
+				);
+				runOnlyForDeploymentPostprocessing = 0;
+			};
+		BE1233BDBE4CB4D73A34A52A /* Embed App Extensions */ = {
+				isa = PBXCopyFilesBuildPhase;
+				buildActionMask = 2147483647;
+				dstPath = "";
+				dstSubfolderSpec = 13;
+				files = (
+					S3F6E3EEDA2114E31804122E /* WigPlayWidget.appex in Embed App Extensions */,
+				);
+				name = "Embed App Extensions";
+				runOnlyForDeploymentPostprocessing = 0;
+			};
+		TA4DD00397D264BFF8C168F6 /* WigPlay */ = {
+				isa = PBXNativeTarget;
+				buildConfigurationList = C02B74C2ED1324FFBB0DD1EC /* Build configuration list for PBXNativeTarget "WigPlay" */;
+				buildPhases = (
+					B881AE23D12B24310A7C98E8 /* Sources */,
+					BE1233BDBE4CB4D73A34A52A /* Embed App Extensions */,
+				);
+				buildRules = (
+				);
+				dependencies = (
+					D1AE173736F66486F97A1A43 /* PBXTargetDependency */,
+				);
+				name = WigPlay;
+				productName = WigPlay;
+				productReference = P45CA6DABC05B4511AD61A2A /* WigPlay.app */;
+				productType = "com.apple.product-type.application";
+			};
+		T4A8E80B726BA4819B40FFAE /* WigPlayWidget */ = {
+				isa = PBXNativeTarget;
+				buildConfigurationList = CD10A21F8E7D54004AC5DEF1 /* Build configuration list for PBXNativeTarget "WigPlayWidget" */;
+				buildPhases = (
+					BBF4AB64387D749C896A1A9F /* Sources */,
+				);
+				buildRules = (
+				);
+				dependencies = (
+				);
+				name = WigPlayWidget;
+				productName = WigPlayWidget;
+				productReference = P643509D9DEDA468E88EB042 /* WigPlayWidget.appex */;
+				productType = "com.apple.product-type.app-extension";
+			};
+		D1AE173736F66486F97A1A43 /* PBXTargetDependency */ = {
+				isa = PBXTargetDependency;
+				target = T4A8E80B726BA4819B40FFAE /* WigPlayWidget */;
+				targetProxy = X90B1C93A521941CA9D7A6E8 /* PBXContainerItemProxy */;
+			};
+		X90B1C93A521941CA9D7A6E8 /* PBXContainerItemProxy */ = {
+				isa = PBXContainerItemProxy;
+				containerPortal = A13E77DD63C7B4F30B6AC1F5 /* Project object */;
+				proxyType = 1;
+				remoteGlobalIDString = T4A8E80B726BA4819B40FFAE /* WigPlayWidget */;
+				remoteInfo = WigPlayWidget;
+			};
+		CA1B8E2B5F18044309843580 /* Build configuration list for PBXProject */ = {
+				isa = XCConfigurationList;
+				buildConfigurations = (
+					C5539AF753F0F4793801BC95 /* Debug */,
+					CB659BFE98D4F415FBED792F /* Release */,
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+			};
+		C02B74C2ED1324FFBB0DD1EC /* Build configuration list for PBXNativeTarget */ = {
+				isa = XCConfigurationList;
+				buildConfigurations = (
+					C093249CC1DA0403891A5A59 /* Debug */,
+					C5F080D219170490682F29DD /* Release */,
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+			};
+		CD10A21F8E7D54004AC5DEF1 /* Build configuration list for PBXNativeTarget */ = {
+				isa = XCConfigurationList;
+				buildConfigurations = (
+					C67A0CA0FD9D44F188404BCB /* Debug */,
+					C33740DDF00BA4B5A9D7B3A5 /* Release */,
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+			};
+		C5539AF753F0F4793801BC95 /* Debug */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ( 'DEBUG=1', '$(inherited)' );
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				};
+				name = Debug;
+			};
+		CB659BFE98D4F415FBED792F /* Release */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+				};
+				name = Release;
+			};
+		C093249CC1DA0403891A5A59 /* Debug */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WigPlay/WigPlay.entitlements;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = WigPlay/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ( '$(inherited)', '@executable_path/Frameworks' );
+				PRODUCT_BUNDLE_IDENTIFIER = com.wigplay.WigPlay;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				};
+				name = Debug;
+			};
+		C5F080D219170490682F29DD /* Release */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WigPlay/WigPlay.entitlements;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = WigPlay/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ( '$(inherited)', '@executable_path/Frameworks' );
+				PRODUCT_BUNDLE_IDENTIFIER = com.wigplay.WigPlay;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				};
+				name = Release;
+			};
+		C67A0CA0FD9D44F188404BCB /* Debug */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WigPlayWidget/WigPlayWidget.entitlements;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = WigPlayWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ( '$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks' );
+				PRODUCT_BUNDLE_IDENTIFIER = com.wigplay.WigPlay.WigplayWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				};
+				name = Debug;
+			};
+		C33740DDF00BA4B5A9D7B3A5 /* Release */ = {
+				isa = XCBuildConfiguration;
+				buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WigPlayWidget/WigPlayWidget.entitlements;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = WigPlayWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ( '$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks' );
+				PRODUCT_BUNDLE_IDENTIFIER = com.wigplay.WigPlay.WigplayWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				};
+				name = Release;
+			};
+		A13E77DD63C7B4F30B6AC1F5 /* Project object */ = {
+				isa = PBXProject;
+				attributes = {
+					BuildIndependentTargetsInParallel = 1;
+					LastUpgradeCheck = 1500;
+					TargetAttributes = {
+						TA4DD00397D264BFF8C168F6 = { CreatedOnToolsVersion = 15.0; };
+						T4A8E80B726BA4819B40FFAE = { CreatedOnToolsVersion = 15.0; };
+					};
+				};
+				buildConfigurationList = CA1B8E2B5F18044309843580 /* Build configuration list for PBXProject */;
+				compatibilityVersion = "Xcode 14.0";
+				developmentRegion = en;
+				hasScannedForEncodings = 0;
+				knownRegions = (
+					en,
+					Base,
+				);
+				mainGroup = G08B38665DB6140C3AD161E2;
+				productRefGroup = GEAFD7F062ED44FD6A5333FA /* Products */;
+				projectDirPath = "";
+				projectRoot = "";
+				targets = (
+					TA4DD00397D264BFF8C168F6 /* WigPlay */,
+					T4A8E80B726BA4819B40FFAE /* WigPlayWidget */,
+				);
+			};
+
+	};
+	rootObject = A13E77DD63C7B4F30B6AC1F5 /* Project object */;
+}
