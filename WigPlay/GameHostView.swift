@@ -25,7 +25,6 @@ struct GameHostView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                     HStack(spacing: 16) {
-                        Button("重置棋局", role: .destructive) { reset(template) }
                         Button("刷新组件") { WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind) }
                     }
                     .buttonStyle(.bordered)
@@ -57,13 +56,5 @@ struct GameHostView: View {
         if let template {
             data = template.loadState(AppGroupStore.shared)
         }
-    }
-
-    private func reset(_ template: AnyWidgetTemplate) {
-        let initial = template.initialStateData()
-        template.saveState(initial, AppGroupStore.shared)
-        refresh()
-        StateSync.postStateChanged()
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)
     }
 }

@@ -7,6 +7,23 @@ import WidgetKit
 /// type drives *all* templates. On invocation it resolves the active template
 /// from the registry, mutates the shared game state, persists it, notifies the
 /// other process, and asks WidgetKit to reload — closing the interaction loop.
+/// What a `WidgetTapIntent` should do. `none` means "place a stone at row/col".
+public enum WidgetAction: String, AppEnum {
+    case none = "none"
+    case undo = "undo"
+    case reset = "reset"
+
+    public static var typeDisplayRepresentation: TypeDisplayRepresentation { "动作" }
+
+    public static var caseDisplayRepresentations: [WidgetAction: DisplayRepresentation] {
+        [
+            .none: DisplayRepresentation(title: "落子"),
+            .undo: DisplayRepresentation(title: "悔棋", subtitle: "撤销上一步"),
+            .reset: DisplayRepresentation(title: "重来", subtitle: "清空棋盘"),
+        ]
+    }
+}
+
 public struct WidgetTapIntent: AppIntent {
 
     public static var title: LocalizedStringResource = "在棋盘点按"
@@ -21,23 +38,42 @@ public struct WidgetTapIntent: AppIntent {
     @Parameter(title: "列")
     public var col: Int?
 
+    @Parameter(title: "动作", default: .none)
+    public var action: WidgetAction
+
     public init() {}
 
-    public init(kind: String, row: Int, col: Int) {
+    public init(kind: String, row: Int, col: Int, action: WidgetAction = .none) {
         self.kind = kind
         self.row = row
         self.col = col
+        self.action = action
+    }
+
+    public init(kind: String, action: WidgetAction) {
+        self.kind = kind
+        self.action = action
     }
 
     public func perform() async throws -> some IntentResult {
-        guard let kind, let row, let col,
+        guard let kind,
               let template = TemplateRegistry.shared.template(for: kind) else {
             return .result()
         }
 
         let store = AppGroupStore.shared
         var data = template.loadState(store)
-        _ = template.applyTap(&data, at: GridPosition(row, col))
+
+        switch action {
+        case .undo:
+            _ = template.undo(&data)
+        case .reset:
+            data = template.initialStateData()
+        case .none:
+            guard let row, let col else { return .result() }
+            _ = template.applyTap(&data, at: GridPosition(row, col))
+        }
+
         template.saveState(data, store)
 
         StateSync.postStateChanged()
