@@ -48,5 +48,11 @@
   - `GameHostView`（App 内）移除重复的「重置棋局」按钮，仅保留「刷新组件」。
 - 验证：模拟器 `xcodebuild -target WigPlay CODE_SIGNING_ALLOWED=NO` 构建 `BUILD SUCCEEDED`（App 内嵌 Widget 扩展一并编译、AppIntents metadata 提取通过）；`project.pbxproj` 未改动。
 
+## 本次优化：极简棋盘 + 人机对战（2026-08-04，commit `df04dfd`）
+- **最大化棋盘 / 极简 UI**：`boardView` 移除「五子棋」标题与悔棋/重来按钮条，外层 `padding` 由 10 降到 6；棋盘 `gridView` 以 `GeometryReader` 取正方形边长居中铺满，仅底部 28pt 空当保留唯一「重新开始」胶囊（走 `WidgetTapIntent(action:.reset)`）。225 个交叉点全部可点，不做角标遮挡。
+- **人机对战**：玩家先手落子（黑），`WidgetTapIntent.perform()` 在 `action == .none` 且落子成功后，若模板 `supportsAI` 则立即调用 `aiRespond` 让手机（红）自动应战，AI 与玩家落子在同一次 `reloadTimelines` 中一起呈现。
+- **AI 启发式**（`GomokuTemplate`）：遍历空位按四方向「连子数 + 活端数」评分（五连 100000 / 四活 10000 / 四眠 2000 / 三活 1000 …），综合分 `attack + defend*11/10`（防守略优先），取最高分落子；含终局判定与获胜连线高亮。协议 `WidgetGameTemplate` 新增 `supportsAI`/`aiRespond`（带默认 false / no-op），`AnyWidgetTemplate` 透传。
+- 验证：模拟器 `xcodebuild -target WigPlay CODE_SIGNING_ALLOWED=NO` 构建 `BUILD SUCCEEDED`，AppIntents metadata 提取通过；`project.pbxproj` 未改动。
+
 ## 运行须知
 Xcode 打开工程 → 两个目标已设 Development Team `S6UKJ5YS9C` → 已开启 App Groups `group.com.wigplay` → 运行 App 选「五子棋」→ 桌面添加 WigPlay 大尺寸组件即可对弈。部署目标 iOS 17.0。
