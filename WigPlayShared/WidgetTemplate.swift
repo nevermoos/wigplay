@@ -37,18 +37,25 @@ public protocol WidgetGameTemplate {
     /// Whether the board should render a real grid-line surface (a Go/Gomoku
     /// board) instead of bare cells. Defaults to `false`.
     var showsBoardGrid: Bool { get }
+    /// Whether, after a human tap, the template should auto-play an AI reply.
+    /// Defaults to `false`.
+    var supportsAI: Bool { get }
 
     func initialState() -> State
     func applyTap(_ state: inout State, at position: GridPosition) -> TapResult
     /// Reverts the last move. Defaults to a no-op (`.rejected`).
     func undo(_ state: inout State) -> TapResult
+    /// Plays the AI's reply after a human move. Defaults to a no-op (`.rejected`).
+    func aiRespond(_ state: inout State) -> TapResult
     @ViewBuilder func cellView(state: State, position: GridPosition) -> CellView
 }
 
 extension WidgetGameTemplate {
     public var supportsUndo: Bool { false }
     public var showsBoardGrid: Bool { false }
+    public var supportsAI: Bool { false }
     public func undo(_ state: inout State) -> TapResult { .rejected }
+    public func aiRespond(_ state: inout State) -> TapResult { .rejected }
 }
 
 /// Type-erased wrapper so templates with different `State` types can be stored
@@ -64,10 +71,12 @@ public struct AnyWidgetTemplate: Identifiable {
     public let accentColor: Color
     public let supportsUndo: Bool
     public let showsBoardGrid: Bool
+    public let supportsAI: Bool
 
     private let _initial: () -> Data
     private let _apply: (inout Data, GridPosition) -> TapResult
     private let _undo: (inout Data) -> TapResult
+    private let _aiRespond: (inout Data) -> TapResult
     private let _cell: (Data, GridPosition) -> AnyView
     private let _load: (AppGroupStore) -> Data
     private let _save: (Data, AppGroupStore) -> Void
@@ -81,6 +90,7 @@ public struct AnyWidgetTemplate: Identifiable {
         self.accentColor = base.accentColor
         self.supportsUndo = base.supportsUndo
         self.showsBoardGrid = base.showsBoardGrid
+        self.supportsAI = base.supportsAI
 
         self._initial = {
             (try? JSONEncoder().encode(base.initialState())) ?? Data()
@@ -94,6 +104,12 @@ public struct AnyWidgetTemplate: Identifiable {
         self._undo = { data in
             var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
             let result = base.undo(&state)
+            if let encoded = try? JSONEncoder().encode(state) { data = encoded }
+            return result
+        }
+        self._aiRespond = { data in
+            var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
+            let result = base.aiRespond(&state)
             if let encoded = try? JSONEncoder().encode(state) { data = encoded }
             return result
         }
@@ -116,55 +132,39 @@ public struct AnyWidgetTemplate: Identifiable {
     public func initialStateData() -> Data { _initial() }
     public func applyTap(_ data: inout Data, at position: GridPosition) -> TapResult { _apply(&data, position) }
     public func undo(_ data: inout Data) -> TapResult { _undo(&data) }
+    public func aiRespond(_ data: inout Data) -> TapResult { _aiRespond(&data) }
     public func cellView(_ data: Data, _ position: GridPosition) -> AnyView { _cell(data, position) }
     public func loadState(_ store: AppGroupStore) -> Data { _load(store) }
     public func saveState(_ data: Data, _ store: AppGroupStore) { _save(data, store) }
 
-    /// Builds the full interactive board (title + tappable grid + action bar).
-    /// Reused by both the widget and the host app, so the on-screen experience
-    /// is identical in both places.
+    /// Builds the full interactive board for the widget: a maximized tappable
+    /// grid with **no title and no extra chrome** — only a single "重新开始"
+    /// (restart) control sits in the leftover strip at the bottom. Reused
+    /// identically by the host app.
     @ViewBuilder public func boardView(stateData: Data) -> some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text(displayName)
-                    .font(.headline)
-                    .foregroundStyle(accentColor)
-                Spacer()
-            }
-            .padding(.horizontal, 6)
-
+        VStack(spacing: 0) {
             gridView(stateData: stateData)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if supportsUndo {
-                HStack(spacing: 12) {
-                    Spacer()
-                    Button(intent: WidgetTapIntent(kind: kind, action: .undo)) {
-                        Label("悔棋", systemImage: "arrow.uturn.backward")
-                            .font(.caption)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color(.secondarySystemBackground))
-                            .foregroundStyle(accentColor)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(intent: WidgetTapIntent(kind: kind, action: .reset)) {
-                        Label("重来", systemImage: "arrow.clockwise")
-                            .font(.caption)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color(.secondarySystemBackground))
-                            .foregroundStyle(.secondary)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
+            // The only remaining control: restart. Placed in the leftover
+            // space so the board keeps the maximum possible footprint.
+            HStack(spacing: 0) {
+                Spacer()
+                Button(intent: WidgetTapIntent(kind: kind, action: .reset)) {
+                    Label("重新开始", systemImage: "arrow.clockwise")
+                        .font(.caption2)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(Color(.secondarySystemBackground).opacity(0.9))
+                        .foregroundStyle(.secondary)
+                        .clipShape(Capsule())
                 }
+                .buttonStyle(.plain)
+                Spacer()
             }
+            .frame(height: 28)
         }
-        .padding(10)
+        .padding(6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
     }

@@ -71,7 +71,11 @@ public struct WidgetTapIntent: AppIntent {
             data = template.initialStateData()
         case .none:
             guard let row, let col else { return .result() }
-            _ = template.applyTap(&data, at: GridPosition(row, col))
+            let result = template.applyTap(&data, at: GridPosition(row, col))
+            // Human moved first; if the game continues, let the phone reply.
+            if template.supportsAI, result == .accepted {
+                _ = template.aiRespond(&data)
+            }
         }
 
         template.saveState(data, store)

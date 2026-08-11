@@ -14,6 +14,8 @@ public struct GomokuTemplate: WidgetGameTemplate {
     /// Gomoku supports undo and draws a real board grid.
     public let supportsUndo = true
     public let showsBoardGrid = true
+    /// After the human taps, the phone replies automatically.
+    public let supportsAI = true
 
     public func initialState() -> GomokuGame { GomokuGame(size: 15) }
 
@@ -49,6 +51,79 @@ public struct GomokuTemplate: WidgetGameTemplate {
             // The player who made the removed move should move again.
             s.current = removed
         }
+        return .accepted
+    }
+
+    /// Plays the AI's reply right after a human move. The human always moves
+    /// first; `s.current` is already the AI's color when this is called.
+    /// Uses a greedy attack/defense heuristic over empty cells.
+    public func aiRespond(_ s: inout GomokuGame) -> TapResult {
+        guard s.winner == nil else { return .rejected }
+        let ai = s.current
+        let human = (ai == .black) ? Stone.red : Stone.black
+
+        var best: GridPosition?
+        var bestScore = -1
+        for r in 0..<s.size {
+            for c in 0..<s.size {
+                if s.board[r][c] != .none { continue }
+                let p = GridPosition(r, c)
+                // Block the opponent slightly harder than we attack, so an
+                // immediate human threat is never ignored.
+                let score = evaluateMove(s, at: p, for: ai) + evaluateMove(s, at: p, for: human) * 11 / 10
+                if score > bestScore { bestScore = score; best = p }
+            }
+        }
+        guard let move = best else { return .rejected }
+        return placeAI(&s, at: move, stone: ai)
+    }
+
+    /// Scores a candidate empty cell for `stone` by summing line potential
+    /// across the four axes (consecutive count + open ends). Drives both the
+    /// AI's attack and its defense.
+    private func evaluateMove(_ g: GomokuGame, at p: GridPosition, for stone: Stone) -> Int {
+        var board = g.board
+        board[p.row][p.col] = stone
+        var total = 0
+        let directions = [(1, 0), (0, 1), (1, 1), (1, -1)]
+        for (dr, dc) in directions {
+            var count = 1
+            var openEnds = 0
+            // Forward.
+            var r = p.row + dr, c = p.col + dc
+            while r >= 0 && r < g.size && c >= 0 && c < g.size && board[r][c] == stone {
+                count += 1; r += dr; c += dc
+            }
+            if r >= 0 && r < g.size && c >= 0 && c < g.size && board[r][c] == .none { openEnds += 1 }
+            // Backward.
+            r = p.row - dr; c = p.col - dc
+            while r >= 0 && r < g.size && c >= 0 && c < g.size && board[r][c] == stone {
+                count += 1; r -= dr; c -= dc
+            }
+            if r >= 0 && r < g.size && c >= 0 && c < g.size && board[r][c] == .none { openEnds += 1 }
+
+            switch count {
+            case 5...: total += 100_000
+            case 4: total += (openEnds == 2 ? 10_000 : (openEnds == 1 ? 2_000 : 0))
+            case 3: total += (openEnds == 2 ? 1_000 : (openEnds == 1 ? 200 : 0))
+            case 2: total += (openEnds == 2 ? 100 : (openEnds == 1 ? 20 : 0))
+            default: total += 1
+            }
+        }
+        return total
+    }
+
+    /// Places `stone` at `p` for the AI and resolves a possible win.
+    private func placeAI(_ s: inout GomokuGame, at p: GridPosition, stone: Stone) -> TapResult {
+        s.board[p.row][p.col] = stone
+        s.history.append(p)
+        s.lastMove = p
+        if let line = winningLine(s, at: p, stone: stone) {
+            s.winner = stone
+            s.winningLine = line
+            return .gameOver(winner: stone == .black ? "黑棋" : "红棋")
+        }
+        s.current = (stone == .black) ? .red : .black
         return .accepted
     }
 
