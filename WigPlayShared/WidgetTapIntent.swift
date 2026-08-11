@@ -45,3 +45,51 @@ public struct WidgetTapIntent: AppIntent {
         return .result()
     }
 }
+
+// MARK: - Widget configuration (edit-mode game picker)
+
+/// Games selectable in the widget's edit-mode configuration sheet.
+///
+/// Mirrors `TemplateRegistry`'s built-in kinds. Add a case here whenever a new
+/// template is registered so it appears in the picker.
+public enum WidgetGameOption: String, AppEnum {
+    case gomoku = "gomoku"
+    case lightboard = "lightboard"
+
+    public static var typeDisplayRepresentation: TypeDisplayRepresentation {
+        "小游戏"
+    }
+
+    public static var caseDisplayRepresentations: [WidgetGameOption: DisplayRepresentation] {
+        [
+            .gomoku: DisplayRepresentation(title: "五子棋", subtitle: "15×15 落子对弈"),
+            .lightboard: DisplayRepresentation(title: "灯光板", subtitle: "点亮格子的小玩具"),
+        ]
+    }
+}
+
+/// Configuration intent backing the editable widget.
+///
+/// When the home screen is in edit mode and the user taps the widget, iOS
+/// presents a system sheet (the "floating window") listing the `game` options.
+/// Confirming a choice writes the selection to the shared store — so the main
+/// app stays in sync — and reloads the widget.
+public struct ConfigureWidgetIntent: AppIntent, WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "选择小游戏"
+    public static var description = IntentDescription("为桌面小组件选择要运行的小游戏。")
+
+    @Parameter(title: "小游戏", default: .gomoku)
+    public var game: WidgetGameOption
+
+    public init() {}
+
+    public init(game: WidgetGameOption) {
+        self.game = game
+    }
+
+    public func perform() async throws -> some IntentResult {
+        AppGroupStore.shared.activeTemplateKind = game.rawValue
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)
+        return .result()
+    }
+}

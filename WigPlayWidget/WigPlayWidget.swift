@@ -1,13 +1,13 @@
 import WidgetKit
 import SwiftUI
 
-/// Timeline provider driven entirely by the shared store.
+/// Timeline provider driven by the widget's configuration intent.
 ///
 /// We render a single entry and use `.never` as the reload policy, because
 /// state changes are event-driven: every `WidgetTapIntent` mutates the shared
 /// state and then calls `WidgetCenter.reloadTimelines`. The provider simply
-/// reads the active template + its current state and hands it to the view.
-struct Provider: TimelineProvider {
+/// reads the *configured* game + its current state and hands it to the view.
+struct Provider: AppIntentTimelineProvider {
     private let store = AppGroupStore.shared
     private let registry = TemplateRegistry.shared
 
@@ -15,22 +15,19 @@ struct Provider: TimelineProvider {
         Entry(date: Date(), kind: registry.defaultKind ?? "", stateData: Data())
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-        completion(Entry(date: Date(), kind: currentKind, stateData: currentData))
+    func snapshot(for configuration: ConfigureWidgetIntent, in context: Context) async -> Entry {
+        let k = configuration.game.rawValue
+        return Entry(date: Date(), kind: k, stateData: data(for: k))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let entry = Entry(date: Date(), kind: currentKind, stateData: currentData)
-        completion(Timeline(entries: [entry], policy: .never))
+    func timeline(for configuration: ConfigureWidgetIntent, in context: Context) async -> Timeline<Entry> {
+        let k = configuration.game.rawValue
+        let entry = Entry(date: Date(), kind: k, stateData: data(for: k))
+        return Timeline(entries: [entry], policy: .never)
     }
 
-    private var currentKind: String {
-        store.activeTemplateKind ?? registry.defaultKind ?? ""
-    }
-
-    private var currentData: Data {
-        guard let kind = store.activeTemplateKind ?? registry.defaultKind,
-              let template = registry.template(for: kind) else { return Data() }
+    private func data(for k: String) -> Data {
+        guard let template = registry.template(for: k) else { return Data() }
         return template.loadState(store)
     }
 }
@@ -44,12 +41,24 @@ struct Entry: TimelineEntry {
 
 /// The single exported widget. Large size (`.systemLarge`) so a full board
 /// (e.g. 15×15 Gomoku) is comfortably tappable.
+///
+/// Configurable via `ConfigureWidgetIntent`: in edit mode, tapping the widget
+/// opens the system sheet to pick a game. The content is wrapped in
+/// `containerBackground(for: .widget)` — required by WidgetKit for SwiftUI
+/// widget content (otherwise the "widget background view is missing" error).
 struct WigPlayWidget: Widget {
     let kind = WidgetConstants.widgetKind
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        AppIntentConfiguration(
+            kind: kind,
+            intent: ConfigureWidgetIntent.self,
+            provider: Provider()
+        ) { entry in
             WidgetBoardView(entry: entry)
+                .containerBackground(for: .widget) {
+                    Color(.systemBackground)
+                }
         }
         .configurationDisplayName("WigPlay 互动棋盘")
         .description("在桌面运行小游戏：五子棋等")
