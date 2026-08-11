@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		S057E57F9213744EFBCF1BEE /* WigPlayShared/GridPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F648C2CFB8EA84865B29CDC6 /* WigPlayShared/GridPosition.swift */; };
-		S0DF8BE2AB31344298FB2752 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B746E751E074BECA163837 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift */; };
 		S2608816C230546B0A865D8F /* WigPlayShared/WidgetTapIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEBB5E1F185B44C3AED72BC /* WigPlayShared/WidgetTapIntent.swift */; };
 		S348D20DF0A4E48389E2B7C6 /* WigPlay/WigPlayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDB301D3CD1CC4B12975ACDB /* WigPlay/WigPlayApp.swift */; };
 		S4139FC9BB7674606A12BE65 /* WigPlayWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = P096E8DC034734F8F9799382 /* WigPlayWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -16,19 +15,18 @@
 		S49161AAF81E442A2B78F9DE /* WigPlayShared/GridPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F648C2CFB8EA84865B29CDC6 /* WigPlayShared/GridPosition.swift */; };
 		S4EF4616A1EC241028DC3B63 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80EB2E2CCC354BB0A40A949 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift */; };
 		S5061B865A0C449BE9C5673E /* WigPlay/GameHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F422D279EFD864CC792D346A /* WigPlay/GameHostView.swift */; };
-		S5A757F58FBAC4183A9A87AC /* WigPlayShared/Models/LightBoard/LightBoardGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02FC3EF248E94666A48D4F5 /* WigPlayShared/Models/LightBoard/LightBoardGame.swift */; };
-		S5EF23D0166D04046A4AB49F /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B746E751E074BECA163837 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift */; };
 		S6228C0EB2AE7447C82CC7CB /* WigPlayShared/WidgetConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAE5CDD8CE0B49D0ABB5C70 /* WigPlayShared/WidgetConstants.swift */; };
 		S65AF07F531F64E38AC05996 /* WigPlayShared/TemplateRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6475AF5D1FC46B1AF1E278 /* WigPlayShared/TemplateRegistry.swift */; };
 		S66F79CAD0DEF49C98B9F615 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80EB2E2CCC354BB0A40A949 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift */; };
+		S1A2B3C4D5E6F7A8B9C0D1E2 /* WigPlayShared/Models/Poker/Poker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1C2D3E4F5A6B7C8D9E0F1A2 /* WigPlayShared/Models/Poker/Poker.swift */; };
 		S69BB2D7E4ABC4421BF2307E /* WigPlayShared/BuiltinTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B013C85FC3D471EB3F62B6 /* WigPlayShared/BuiltinTemplates.swift */; };
 		S6B43CA1E472A460483D18C2 /* WigPlayShared/StateSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70CEB3DCEF02437C95184C6 /* WigPlayShared/StateSync.swift */; };
 		S7327FF133857484991C3ECC /* WigPlayShared/Models/Gomoku/GomokuGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E198474B2BB4552AEE948E /* WigPlayShared/Models/Gomoku/GomokuGame.swift */; };
 		S8275EE906AAF4BB682FBE34 /* WigPlayWidget/WigPlayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6C2F693EB6847D3A0A7D10 /* WigPlayWidget/WigPlayWidget.swift */; };
 		S8B9099F649034C0E80FA323 /* WigPlayShared/WidgetTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F368CACA4136E4E7F91D8BC4 /* WigPlayShared/WidgetTemplate.swift */; };
 		S93C2AE3E73044CBBA1AE6B8 /* WigPlayShared/Models/Gomoku/GomokuGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E198474B2BB4552AEE948E /* WigPlayShared/Models/Gomoku/GomokuGame.swift */; };
+		S2B3C4D5E6F7A8B9C0D1E2F3 /* WigPlayShared/Models/Poker/Poker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1C2D3E4F5A6B7C8D9E0F1A2 /* WigPlayShared/Models/Poker/Poker.swift */; };
 		S98CA5A2A67CD4412A2D4E02 /* WigPlayShared/StateSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70CEB3DCEF02437C95184C6 /* WigPlayShared/StateSync.swift */; };
-		SA1CFE2FF56B444CD997DD9E /* WigPlayShared/Models/LightBoard/LightBoardGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02FC3EF248E94666A48D4F5 /* WigPlayShared/Models/LightBoard/LightBoardGame.swift */; };
 		SB693EEFA6B904846916717A /* WigPlayShared/WidgetConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAE5CDD8CE0B49D0ABB5C70 /* WigPlayShared/WidgetConstants.swift */; };
 		SBB5F6E4EB70343498D4838A /* WigPlayShared/TemplateRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6475AF5D1FC46B1AF1E278 /* WigPlayShared/TemplateRegistry.swift */; };
 		SBC8A371D4FDC4F3388EAEAD /* WigPlayShared/WidgetTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F368CACA4136E4E7F91D8BC4 /* WigPlayShared/WidgetTemplate.swift */; };
@@ -65,20 +63,19 @@
 
 /* Begin PBXFileReference section */
 		F01E7B0DA9D4741ED9E74402 /* WigPlayWidget/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = WigPlayWidget/Info.plist; sourceTree = "<group>"; };
-		F02FC3EF248E94666A48D4F5 /* WigPlayShared/Models/LightBoard/LightBoardGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/Models/LightBoard/LightBoardGame.swift; sourceTree = "<group>"; };
 		F0E198474B2BB4552AEE948E /* WigPlayShared/Models/Gomoku/GomokuGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/Models/Gomoku/GomokuGame.swift; sourceTree = "<group>"; };
 		F308BC40D2BA347ACBDB6AE5 /* WigPlay/GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlay/GalleryView.swift; sourceTree = "<group>"; };
 		F368CACA4136E4E7F91D8BC4 /* WigPlayShared/WidgetTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/WidgetTemplate.swift; sourceTree = "<group>"; };
 		F422D279EFD864CC792D346A /* WigPlay/GameHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlay/GameHostView.swift; sourceTree = "<group>"; };
 		F582D118CE2B94C708DEA84A /* WigPlay/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = WigPlay/Info.plist; sourceTree = "<group>"; };
 		F648C2CFB8EA84865B29CDC6 /* WigPlayShared/GridPosition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/GridPosition.swift; sourceTree = "<group>"; };
-		F6B746E751E074BECA163837 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/Models/LightBoard/LightBoardTemplate.swift; sourceTree = "<group>"; };
 		F70CEB3DCEF02437C95184C6 /* WigPlayShared/StateSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/StateSync.swift; sourceTree = "<group>"; };
 		F80EB2E2CCC354BB0A40A949 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/Models/Gomoku/GomokuTemplate.swift; sourceTree = "<group>"; };
 		F8A63A89D97294F23900B3E2 /* WigPlayWidget/WigPlayWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WigPlayWidget/WigPlayWidget.entitlements; sourceTree = "<group>"; };
 		F9B013C85FC3D471EB3F62B6 /* WigPlayShared/BuiltinTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/BuiltinTemplates.swift; sourceTree = "<group>"; };
 		FA7636BD2DB6D4F02B3BC1AB /* WigPlay/WigPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WigPlay/WigPlay.entitlements; sourceTree = "<group>"; };
 		FAAE5CDD8CE0B49D0ABB5C70 /* WigPlayShared/WidgetConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/WidgetConstants.swift; sourceTree = "<group>"; };
+		F1C2D3E4F5A6B7C8D9E0F1A2 /* WigPlayShared/Models/Poker/Poker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/Models/Poker/Poker.swift; sourceTree = "<group>"; };
 		FC6C2F693EB6847D3A0A7D10 /* WigPlayWidget/WigPlayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayWidget/WigPlayWidget.swift; sourceTree = "<group>"; };
 		FD80BD1D01136485C9D0621B /* WigPlayWidget/WigPlayWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayWidget/WigPlayWidgetBundle.swift; sourceTree = "<group>"; };
 		FDB301D3CD1CC4B12975ACDB /* WigPlay/WigPlayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlay/WigPlayApp.swift; sourceTree = "<group>"; };
@@ -120,8 +117,7 @@
 				F648C2CFB8EA84865B29CDC6 /* WigPlayShared/GridPosition.swift */,
 				F0E198474B2BB4552AEE948E /* WigPlayShared/Models/Gomoku/GomokuGame.swift */,
 				F80EB2E2CCC354BB0A40A949 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift */,
-				F02FC3EF248E94666A48D4F5 /* WigPlayShared/Models/LightBoard/LightBoardGame.swift */,
-				F6B746E751E074BECA163837 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift */,
+				F1C2D3E4F5A6B7C8D9E0F1A2 /* WigPlayShared/Models/Poker/Poker.swift */,
 				F70CEB3DCEF02437C95184C6 /* WigPlayShared/StateSync.swift */,
 				FF6475AF5D1FC46B1AF1E278 /* WigPlayShared/TemplateRegistry.swift */,
 				FAAE5CDD8CE0B49D0ABB5C70 /* WigPlayShared/WidgetConstants.swift */,
@@ -234,8 +230,7 @@
 				S057E57F9213744EFBCF1BEE /* WigPlayShared/GridPosition.swift in Sources */,
 				S7327FF133857484991C3ECC /* WigPlayShared/Models/Gomoku/GomokuGame.swift in Sources */,
 				S66F79CAD0DEF49C98B9F615 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift in Sources */,
-				S5A757F58FBAC4183A9A87AC /* WigPlayShared/Models/LightBoard/LightBoardGame.swift in Sources */,
-				S5EF23D0166D04046A4AB49F /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift in Sources */,
+				S1A2B3C4D5E6F7A8B9C0D1E2 /* WigPlayShared/Models/Poker/Poker.swift in Sources */,
 				S98CA5A2A67CD4412A2D4E02 /* WigPlayShared/StateSync.swift in Sources */,
 				S65AF07F531F64E38AC05996 /* WigPlayShared/TemplateRegistry.swift in Sources */,
 				S6228C0EB2AE7447C82CC7CB /* WigPlayShared/WidgetConstants.swift in Sources */,
@@ -256,8 +251,7 @@
 				S49161AAF81E442A2B78F9DE /* WigPlayShared/GridPosition.swift in Sources */,
 				S93C2AE3E73044CBBA1AE6B8 /* WigPlayShared/Models/Gomoku/GomokuGame.swift in Sources */,
 				S4EF4616A1EC241028DC3B63 /* WigPlayShared/Models/Gomoku/GomokuTemplate.swift in Sources */,
-				SA1CFE2FF56B444CD997DD9E /* WigPlayShared/Models/LightBoard/LightBoardGame.swift in Sources */,
-				S0DF8BE2AB31344298FB2752 /* WigPlayShared/Models/LightBoard/LightBoardTemplate.swift in Sources */,
+				S2B3C4D5E6F7A8B9C0D1E2F3 /* WigPlayShared/Models/Poker/Poker.swift in Sources */,
 				S6B43CA1E472A460483D18C2 /* WigPlayShared/StateSync.swift in Sources */,
 				SBB5F6E4EB70343498D4838A /* WigPlayShared/TemplateRegistry.swift in Sources */,
 				SB693EEFA6B904846916717A /* WigPlayShared/WidgetConstants.swift in Sources */,

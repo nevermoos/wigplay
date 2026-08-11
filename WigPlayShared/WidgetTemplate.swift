@@ -47,6 +47,13 @@ public protocol WidgetGameTemplate {
     func undo(_ state: inout State) -> TapResult
     /// Plays the AI's reply after a human move. Defaults to a no-op (`.rejected`).
     func aiRespond(_ state: inout State) -> TapResult
+    /// Drives a non-cell intent action (e.g. poker fold/check/call/raise/deal,
+    /// or a generic control). Defaults to a no-op (`.rejected`).
+    func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult
+    /// Builds the full interactive board for the widget. Templates that need a
+    /// bespoke layout (e.g. card games) override this; the default renders the
+    /// standard grid + single restart control used by board games.
+    func boardView(stateData: Data) -> AnyView
     @ViewBuilder func cellView(state: State, position: GridPosition) -> CellView
 }
 
@@ -56,6 +63,69 @@ extension WidgetGameTemplate {
     public var supportsAI: Bool { false }
     public func undo(_ state: inout State) -> TapResult { .rejected }
     public func aiRespond(_ state: inout State) -> TapResult { .rejected }
+    public func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult { .rejected }
+
+    /// Default board: a maximized tappable `rows × cols` grid with no title and
+    /// no extra chrome — only a single "重新开始" (restart) control in the
+    /// leftover strip at the bottom. Card-game templates override this.
+    public func boardView(stateData: Data) -> AnyView {
+        let state: State = (try? JSONDecoder().decode(State.self, from: stateData)) ?? initialState()
+        return AnyView(
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                let side = min(geo.size.width, geo.size.height)
+                ZStack {
+                    if showsBoardGrid {
+                        Color.white
+                            .frame(width: side, height: side)
+                        BoardGridShape(rows: rows, cols: cols)
+                            .stroke(Color.gray.opacity(0.55), lineWidth: 1)
+                            .frame(width: side, height: side)
+                    }
+                    Grid(
+                        horizontalSpacing: showsBoardGrid ? 0 : 2,
+                        verticalSpacing: showsBoardGrid ? 0 : 2
+                    ) {
+                        ForEach(0..<rows, id: \.self) { r in
+                            GridRow {
+                                ForEach(0..<cols, id: \.self) { c in
+                                    Button(intent: WidgetTapIntent(kind: kind, row: r, col: c)) {
+                                        cellView(state: state, position: GridPosition(r, c))
+                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .aspectRatio(1, contentMode: .fit)
+                                }
+                            }
+                        }
+                    }
+                    .frame(width: side, height: side)
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            HStack(spacing: 0) {
+                Spacer()
+                Button(intent: WidgetTapIntent(kind: kind, action: .reset)) {
+                    Label("重新开始", systemImage: "arrow.clockwise")
+                        .font(.caption2)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(Color(.secondarySystemBackground).opacity(0.9))
+                        .foregroundStyle(.secondary)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                Spacer()
+            }
+            .frame(height: 28)
+        }
+        .padding(6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
+        )
+    }
 }
 
 /// Type-erased wrapper so templates with different `State` types can be stored
@@ -80,6 +150,8 @@ public struct AnyWidgetTemplate: Identifiable {
     private let _cell: (Data, GridPosition) -> AnyView
     private let _load: (AppGroupStore) -> Data
     private let _save: (Data, AppGroupStore) -> Void
+    private let _board: (Data) -> AnyView
+    private let _applyAction: (inout Data, WidgetAction) -> TapResult
 
     public init<T: WidgetGameTemplate>(_ base: T) {
         self.kind = base.kind
@@ -127,82 +199,31 @@ public struct AnyWidgetTemplate: Identifiable {
                 store.save(state, forKey: WidgetConstants.stateKey(for: base.kind))
             }
         }
+        self._board = { data in
+            AnyView(base.boardView(stateData: data))
+        }
+        self._applyAction = { data, action in
+            var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
+            let result = base.applyIntentAction(&state, action: action)
+            if let encoded = try? JSONEncoder().encode(state) { data = encoded }
+            return result
+        }
     }
 
     public func initialStateData() -> Data { _initial() }
     public func applyTap(_ data: inout Data, at position: GridPosition) -> TapResult { _apply(&data, position) }
     public func undo(_ data: inout Data) -> TapResult { _undo(&data) }
     public func aiRespond(_ data: inout Data) -> TapResult { _aiRespond(&data) }
+    public func applyIntentAction(_ data: inout Data, action: WidgetAction) -> TapResult { _applyAction(&data, action) }
     public func cellView(_ data: Data, _ position: GridPosition) -> AnyView { _cell(data, position) }
     public func loadState(_ store: AppGroupStore) -> Data { _load(store) }
     public func saveState(_ data: Data, _ store: AppGroupStore) { _save(data, store) }
 
-    /// Builds the full interactive board for the widget: a maximized tappable
-    /// grid with **no title and no extra chrome** — only a single "重新开始"
-    /// (restart) control sits in the leftover strip at the bottom. Reused
-    /// identically by the host app.
-    @ViewBuilder public func boardView(stateData: Data) -> some View {
-        VStack(spacing: 0) {
-            gridView(stateData: stateData)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            // The only remaining control: restart. Placed in the leftover
-            // space so the board keeps the maximum possible footprint.
-            HStack(spacing: 0) {
-                Spacer()
-                Button(intent: WidgetTapIntent(kind: kind, action: .reset)) {
-                    Label("重新开始", systemImage: "arrow.clockwise")
-                        .font(.caption2)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 5)
-                        .background(Color(.secondarySystemBackground).opacity(0.9))
-                        .foregroundStyle(.secondary)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                Spacer()
-            }
-            .frame(height: 28)
-        }
-        .padding(6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
-    }
-
-    @ViewBuilder private func gridView(stateData: Data) -> some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            ZStack {
-                if showsBoardGrid {
-                    // White board surface so black/red stones always contrast.
-                    Color.white
-                        .frame(width: side, height: side)
-                    // Crisp grid lines at the cell-intersection centers.
-                    BoardGridShape(rows: rows, cols: cols)
-                        .stroke(Color.gray.opacity(0.55), lineWidth: 1)
-                        .frame(width: side, height: side)
-                }
-                Grid(
-                    horizontalSpacing: showsBoardGrid ? 0 : 2,
-                    verticalSpacing: showsBoardGrid ? 0 : 2
-                ) {
-                    ForEach(0..<rows, id: \.self) { r in
-                        GridRow {
-                            ForEach(0..<cols, id: \.self) { c in
-                                Button(intent: WidgetTapIntent(kind: kind, row: r, col: c)) {
-                                    cellView(stateData, GridPosition(r, c))
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                }
-                                .buttonStyle(.plain)
-                                .aspectRatio(1, contentMode: .fit)
-                            }
-                        }
-                    }
-                }
-                .frame(width: side, height: side)
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
-        }
+    /// Delegates to the wrapped template's own `boardView`. Templates that need
+    /// a custom layout (e.g. a card table) provide their own; the default is the
+    /// standard grid + single restart control used by board games.
+    public func boardView(stateData: Data) -> AnyView {
+        _board(stateData)
     }
 }
 

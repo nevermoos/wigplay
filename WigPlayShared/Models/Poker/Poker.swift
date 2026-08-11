@@ -1,0 +1,725 @@
+import Foundation
+import SwiftUI
+
+// MARK: - Cards
+
+public enum Suit: Int, Codable, CaseIterable {
+    case spades = 0, hearts = 1, diamonds = 2, clubs = 3
+    var symbol: String {
+        switch self {
+        case .spades: return "♠"
+        case .hearts: return "♥"
+        case .diamonds: return "♦"
+        case .clubs: return "♣"
+        }
+    }
+    var isRed: Bool { self == .hearts || self == .diamonds }
+}
+
+public enum Rank: Int, Codable, CaseIterable {
+    case two = 2, three, four, five, six, seven, eight, nine, ten, jack, queen, king, ace
+    var label: String {
+        switch self {
+        case .two: return "2"
+        case .three: return "3"
+        case .four: return "4"
+        case .five: return "5"
+        case .six: return "6"
+        case .seven: return "7"
+        case .eight: return "8"
+        case .nine: return "9"
+        case .ten: return "10"
+        case .jack: return "J"
+        case .queen: return "Q"
+        case .king: return "K"
+        case .ace: return "A"
+        }
+    }
+}
+
+public struct Card: Codable, Equatable, Hashable, Identifiable {
+    public let rank: Rank
+    public let suit: Suit
+    public var id: String { "\(rank.rawValue)-\(suit.rawValue)" }
+}
+
+// MARK: - Hand evaluation
+
+public enum HandRank: Int, Codable {
+    case highCard = 0
+    case pair = 1
+    case twoPair = 2
+    case threeKind = 3
+    case straight = 4
+    case flush = 5
+    case fullHouse = 6
+    case fourKind = 7
+    case straightFlush = 8
+    case royalFlush = 9
+}
+
+public struct HandValue: Codable, Equatable {
+    public let rank: HandRank
+    public let tiebreakers: [Int]
+    public var description: String {
+        switch rank {
+        case .highCard: return "高牌"
+        case .pair: return "一对"
+        case .twoPair: return "两对"
+        case .threeKind: return "三条"
+        case .straight: return "顺子"
+        case .flush: return "同花"
+        case .fullHouse: return "葫芦"
+        case .fourKind: return "四条"
+        case .straightFlush: return "同花顺"
+        case .royalFlush: return "皇家同花顺"
+        }
+    }
+}
+
+extension HandValue: Comparable {
+    public static func < (lhs: HandValue, rhs: HandValue) -> Bool {
+        if lhs.rank.rawValue != rhs.rank.rawValue { return lhs.rank.rawValue < rhs.rank.rawValue }
+        for (a, b) in zip(lhs.tiebreakers, rhs.tiebreakers) {
+            if a != b { return a < b }
+        }
+        return false
+    }
+}
+
+public enum HandEvaluator {
+    public static func evaluate(_ cards: [Card]) -> HandValue {
+        let n = cards.count
+        guard n >= 5 else {
+            return HandValue(rank: .highCard, tiebreakers: cards.map { $0.rank.rawValue }.sorted(by: >))
+        }
+        var best: HandValue?
+        for i in 0..<n {
+            for j in (i + 1)..<n {
+                for k in (j + 1)..<n {
+                    for l in (k + 1)..<n {
+                        for m in (l + 1)..<n {
+                            let hv = evaluate5([cards[i], cards[j], cards[k], cards[l], cards[m]])
+                            if best == nil || hv > best! { best = hv }
+                        }
+                    }
+                }
+            }
+        }
+        return best ?? HandValue(rank: .highCard, tiebreakers: [])
+    }
+
+    private static func evaluate5(_ cards: [Card]) -> HandValue {
+        let ranks = cards.map { $0.rank.rawValue }.sorted(by: >)
+        let suits = cards.map { $0.suit }
+        let isFlush = suits.allSatisfy { $0 == suits[0] }
+
+        let uniqueRanks = Array(Set(ranks)).sorted(by: >)
+        var straightHigh: Int?
+        if uniqueRanks.count == 5 {
+            if uniqueRanks[0] - uniqueRanks[4] == 4 {
+                straightHigh = uniqueRanks[0]
+            } else if uniqueRanks == [14, 5, 4, 3, 2] {
+                straightHigh = 5
+            }
+        }
+
+        var count: [Int: Int] = [:]
+        for r in ranks { count[r, default: 0] += 1 }
+        let groups = count.map { ($0.key, $0.value) }.sorted {
+            if $0.1 != $1.1 { return $0.1 > $1.1 }
+            return $0.0 > $1.0
+        }
+        let counts = groups.map { $0.1 }
+        let tiebreakers = groups.map { $0.0 }
+
+        if let sh = straightHigh {
+            if isFlush {
+                return sh == 14
+                    ? HandValue(rank: .royalFlush, tiebreakers: [14])
+                    : HandValue(rank: .straightFlush, tiebreakers: [sh])
+            }
+            return HandValue(rank: .straight, tiebreakers: [sh])
+        }
+        if counts[0] == 4 { return HandValue(rank: .fourKind, tiebreakers: tiebreakers) }
+        if counts[0] == 3 && counts.count > 1 && counts[1] == 2 {
+            return HandValue(rank: .fullHouse, tiebreakers: tiebreakers)
+        }
+        if isFlush { return HandValue(rank: .flush, tiebreakers: tiebreakers) }
+        if counts[0] == 3 { return HandValue(rank: .threeKind, tiebreakers: tiebreakers) }
+        if counts[0] == 2 && counts.count > 1 && counts[1] == 2 {
+            return HandValue(rank: .twoPair, tiebreakers: tiebreakers)
+        }
+        if counts[0] == 2 { return HandValue(rank: .pair, tiebreakers: tiebreakers) }
+        return HandValue(rank: .highCard, tiebreakers: tiebreakers)
+    }
+}
+
+// MARK: - Game state
+
+public struct Deck: Codable, Equatable {
+    public var cards: [Card]
+    public init() {
+        cards = Suit.allCases.flatMap { s in Rank.allCases.map { r in Card(rank: r, suit: s) } }
+    }
+    public mutating func shuffle() { cards.shuffle() }
+    public mutating func deal() -> Card? { cards.popLast() }
+}
+
+public struct PokerPlayer: Codable, Equatable {
+    public var name: String
+    public var isHuman: Bool
+    public var hand: [Card]
+    public var chips: Int
+    public var betThisRound: Int
+    public var totalBetThisHand: Int
+    public var folded: Bool
+    public var isAllIn: Bool
+    public var hasActedThisRound: Bool
+
+    public init(name: String, isHuman: Bool, chips: Int) {
+        self.name = name
+        self.isHuman = isHuman
+        self.chips = chips
+        self.hand = []
+        self.betThisRound = 0
+        self.totalBetThisHand = 0
+        self.folded = false
+        self.isAllIn = false
+        self.hasActedThisRound = false
+    }
+}
+
+public enum PokerStage: Int, Codable {
+    case preflop = 0, flop, turn, river, showdown, handover
+}
+
+public struct PokerGame: Codable, Equatable {
+    public var players: [PokerPlayer]
+    public var community: [Card]
+    public var deck: Deck
+    public var stage: PokerStage
+    public var currentPlayerIndex: Int
+    public var dealerIndex: Int
+    public var currentBet: Int
+    public var minRaise: Int
+    public var pot: Int
+    public var winnerInfo: String?
+    public var handNumber: Int
+
+    public static let startingChips = 200
+    public static let bigBlind = 10
+
+    public init() {
+        self.players = [
+            PokerPlayer(name: "你", isHuman: true, chips: Self.startingChips),
+            PokerPlayer(name: "AI·左", isHuman: false, chips: Self.startingChips),
+            PokerPlayer(name: "AI·右", isHuman: false, chips: Self.startingChips),
+            PokerPlayer(name: "AI·对", isHuman: false, chips: Self.startingChips),
+        ]
+        self.community = []
+        self.deck = Deck()
+        self.stage = .handover
+        self.currentPlayerIndex = 0
+        self.dealerIndex = 0
+        self.currentBet = 0
+        self.minRaise = Self.bigBlind
+        self.pot = 0
+        self.winnerInfo = "点击「下一手」开始"
+        self.handNumber = 0
+    }
+
+    // MARK: Helpers
+
+    public func toCall(for i: Int) -> Int {
+        guard players.indices.contains(i) else { return 0 }
+        return max(0, currentBet - players[i].betThisRound)
+    }
+
+    private func canAct(_ i: Int) -> Bool {
+        guard players.indices.contains(i) else { return false }
+        return !players[i].folded && !players[i].isAllIn
+    }
+
+    private func nextToAct(from index: Int) -> Int? {
+        var i = index
+        for _ in 0..<players.count {
+            i = (i + 1) % players.count
+            if canAct(i) { return i }
+        }
+        return nil
+    }
+
+    private mutating func postBet(player i: Int, amount: Int) {
+        let amt = max(0, min(amount, players[i].chips))
+        players[i].chips -= amt
+        players[i].betThisRound += amt
+        players[i].totalBetThisHand += amt
+        pot += amt
+        if players[i].chips == 0 { players[i].isAllIn = true }
+    }
+
+    private func bettingRoundComplete() -> Bool {
+        let contenders = players.enumerated().filter { !$0.element.folded && !$0.element.isAllIn }
+        if contenders.count <= 1 { return true }
+        return contenders.allSatisfy { $0.element.hasActedThisRound && $0.element.betThisRound == currentBet }
+    }
+
+    // MARK: Hand flow
+
+    public mutating func startHand() {
+        for i in 0..<players.count {
+            if players[i].chips < Self.bigBlind { players[i].chips = Self.startingChips }
+        }
+        deck = Deck()
+        deck.shuffle()
+        for i in 0..<players.count {
+            players[i].hand = []
+            players[i].betThisRound = 0
+            players[i].totalBetThisHand = 0
+            players[i].folded = false
+            players[i].isAllIn = false
+            players[i].hasActedThisRound = false
+        }
+        community = []
+        pot = 0
+        winnerInfo = nil
+        handNumber += 1
+        dealerIndex = (dealerIndex + 1) % players.count
+        let sb = max(1, Self.bigBlind / 2)
+        let bb = Self.bigBlind
+        let sbIdx = (dealerIndex + 1) % players.count
+        let bbIdx = (dealerIndex + 2) % players.count
+
+        for _ in 0..<2 {
+            for i in 0..<players.count {
+                if let c = deck.deal() { players[i].hand.append(c) }
+            }
+        }
+        postBet(player: sbIdx, amount: sb)
+        postBet(player: bbIdx, amount: bb)
+        currentBet = bb
+        minRaise = bb
+        stage = .preflop
+        currentPlayerIndex = (bbIdx + 1) % players.count
+        if !canAct(currentPlayerIndex) {
+            if let n = nextToAct(from: currentPlayerIndex) { currentPlayerIndex = n }
+        }
+    }
+
+    private mutating func advanceToFirstActor() {
+        if !canAct(currentPlayerIndex) {
+            if let n = nextToAct(from: currentPlayerIndex) { currentPlayerIndex = n }
+        }
+    }
+
+    public mutating func applyAction(_ action: WidgetAction, for i: Int) {
+        guard stage != .handover, stage != .showdown else { return }
+        guard i == currentPlayerIndex else { return }
+        guard canAct(i) else { return }
+        let toCall = toCall(for: i)
+        switch action {
+        case .fold:
+            players[i].folded = true
+        case .check:
+            guard toCall == 0 else { return }
+        case .call:
+            if toCall > 0 { postBet(player: i, amount: toCall) }
+        case .raise:
+            let maxBet = players[i].betThisRound + players[i].chips
+            let target = currentBet + minRaise
+            let actualTarget = min(target, maxBet)
+            if actualTarget <= currentBet {
+                postBet(player: i, amount: players[i].chips)
+            } else {
+                let prevMax = currentBet
+                postBet(player: i, amount: actualTarget - players[i].betThisRound)
+                let raiseSize = players[i].betThisRound - prevMax
+                currentBet = players[i].betThisRound
+                if raiseSize > 0 { minRaise = max(minRaise, raiseSize) }
+                for j in 0..<players.count where j != i {
+                    if canAct(j) { players[j].hasActedThisRound = false }
+                }
+            }
+        default:
+            return
+        }
+        players[i].hasActedThisRound = true
+    }
+
+    private mutating func advance() {
+        if stage == .handover || stage == .showdown { return }
+        let active = players.enumerated().filter { !$0.element.folded }
+        if active.count <= 1 { resolve(); return }
+        if bettingRoundComplete() {
+            advanceStage()
+            return
+        }
+        if let next = nextToAct(from: currentPlayerIndex) {
+            currentPlayerIndex = next
+        } else {
+            advanceStage()
+        }
+    }
+
+    private mutating func advanceStage() {
+        for i in 0..<players.count {
+            players[i].betThisRound = 0
+            players[i].hasActedThisRound = false
+        }
+        currentBet = 0
+        minRaise = Self.bigBlind
+
+        switch stage {
+        case .preflop:
+            for _ in 0..<3 { if let c = deck.deal() { community.append(c) } }
+            stage = .flop
+        case .flop:
+            if let c = deck.deal() { community.append(c) }
+            stage = .turn
+        case .turn:
+            if let c = deck.deal() { community.append(c) }
+            stage = .river
+        case .river:
+            stage = .showdown
+            resolve()
+            return
+        default:
+            return
+        }
+
+        let contenders = players.enumerated().filter { !$0.element.folded && !$0.element.isAllIn }
+        if contenders.count <= 1 {
+            runOutBoard()
+            resolve()
+            return
+        }
+        currentPlayerIndex = (dealerIndex + 1) % players.count
+        advanceToFirstActor()
+    }
+
+    private mutating func runOutBoard() {
+        while community.count < 5 {
+            if let c = deck.deal() { community.append(c) } else { break }
+        }
+    }
+
+    private mutating func resolve() {
+        runOutBoard()
+        let active = players.enumerated().filter { !$0.element.folded }
+        if active.count == 1 {
+            let w = active[0].offset
+            players[w].chips += pot
+            winnerInfo = "\(players[w].name) 胜（其余弃牌）"
+        } else {
+            var best: HandValue?
+            var winners: [Int] = []
+            for (i, p) in players.enumerated() {
+                if p.folded { continue }
+                let hv = HandEvaluator.evaluate(Array(p.hand + community))
+                if best == nil || hv > best! { best = hv; winners = [i] }
+                else if hv == best! { winners.append(i) }
+            }
+            let share = pot / winners.count
+            var rem = pot - share * winners.count
+            for w in winners {
+                let extra = rem > 0 ? 1 : 0
+                players[w].chips += share + extra
+                if rem > 0 { rem -= 1 }
+            }
+            let names = winners.map { players[$0].name }.joined(separator: ", ")
+            winnerInfo = "\(names) 胜 · \(best?.description ?? "")"
+        }
+        pot = 0
+        stage = .handover
+    }
+
+    // MARK: AI
+
+    private func handStrength(for i: Int) -> Double {
+        let p = players[i]
+        if community.isEmpty {
+            return preflopStrength(p.hand)
+        }
+        let hv = HandEvaluator.evaluate(Array(p.hand + community))
+        let base = Double(hv.rank.rawValue) / 9.0
+        let kickerBoost = Double(hv.tiebreakers.first ?? 2) / 14.0 * 0.12
+        return min(1.0, base + kickerBoost)
+    }
+
+    private func preflopStrength(_ hand: [Card]) -> Double {
+        guard hand.count == 2 else { return 0.3 }
+        let r = hand.map { $0.rank.rawValue }.sorted(by: >)
+        let pair = r[0] == r[1]
+        let suited = hand[0].suit == hand[1].suit
+        var s = (Double(r[0]) + Double(r[1])) / 28.0 * 0.7
+        if pair { s += 0.3 }
+        if suited { s += 0.08 }
+        if r[0] >= 14 { s += 0.05 }
+        return min(1.0, s)
+    }
+
+    private func aiDecide(_ i: Int) -> WidgetAction {
+        let p = players[i]
+        let toCall = toCall(for: i)
+        let strength = handStrength(for: i)
+        if toCall == 0 {
+            if strength > 0.66 { return .raise }
+            if strength > 0.33 { return Bool.random() ? .raise : .check }
+            return .check
+        }
+        let potOdds = Double(toCall) / Double(max(1, pot + toCall))
+        if strength < 0.25 { return .fold }
+        if strength < 0.5 {
+            return (potOdds < 0.15 && players[i].chips >= toCall) ? .call : .fold
+        }
+        if strength > 0.75 { return .raise }
+        return .call
+    }
+
+    // MARK: Public entry points (called by the widget intent)
+
+    public mutating func applyHumanAction(_ action: WidgetAction) {
+        guard stage != .handover, stage != .showdown else { return }
+        guard currentPlayerIndex < players.count,
+              players[currentPlayerIndex].isHuman, canAct(currentPlayerIndex) else { return }
+        applyAction(action, for: currentPlayerIndex)
+        advance()
+        runAIUntilHuman()
+    }
+
+    public mutating func startNextHand() {
+        guard stage == .handover else { return }
+        startHand()
+        runAIUntilHuman()
+    }
+
+    private mutating func runAIUntilHuman() {
+        while true {
+            if stage == .handover || stage == .showdown { break }
+            let active = players.enumerated().filter { !$0.element.folded }
+            if active.count <= 1 { resolve(); break }
+            let cur = currentPlayerIndex
+            if players[cur].isHuman { break }
+            if !canAct(cur) { advance(); continue }
+            let act = aiDecide(cur)
+            applyAction(act, for: cur)
+            advance()
+        }
+    }
+}
+
+// MARK: - Widget template
+
+public struct PokerTemplate: WidgetGameTemplate {
+    public typealias State = PokerGame
+    public typealias CellView = EmptyView
+
+    public let kind = "poker"
+    public let displayName = "德州扑克"
+    public let description = "1 名玩家对 3 名 AI 的德州扑克人机对战。"
+    public let rows = 1
+    public let cols = 1
+    public let accentColor = Color.green
+    public let supportsUndo = false
+    public let showsBoardGrid = false
+    public let supportsAI = false
+
+    public func initialState() -> PokerGame { PokerGame() }
+
+    public func applyTap(_ s: inout PokerGame, at p: GridPosition) -> TapResult { .rejected }
+
+    public func cellView(state: PokerGame, position: GridPosition) -> EmptyView { EmptyView() }
+
+    public func applyIntentAction(_ s: inout PokerGame, action: WidgetAction) -> TapResult {
+        switch action {
+        case .deal:
+            s.startNextHand()
+            return .accepted
+        case .fold, .check, .call, .raise:
+            s.applyHumanAction(action)
+            return .accepted
+        default:
+            return .rejected
+        }
+    }
+
+    public func boardView(stateData: Data) -> AnyView {
+        let game = (try? JSONDecoder().decode(PokerGame.self, from: stateData)) ?? PokerGame()
+        return AnyView(
+        VStack(spacing: 3) {
+            HStack(spacing: 4) {
+                SeatView(player: game.players[1], isCurrent: game.currentPlayerIndex == 1, reveal: game.stage == .handover)
+                Spacer()
+                SeatView(player: game.players[2], isCurrent: game.currentPlayerIndex == 2, reveal: game.stage == .handover)
+            }
+            HStack(alignment: .top, spacing: 4) {
+                SeatView(player: game.players[3], isCurrent: game.currentPlayerIndex == 3, reveal: game.stage == .handover)
+                    .frame(width: 92)
+                VStack(spacing: 3) {
+                    CommunityView(cards: game.community)
+                    HStack {
+                        Text("底池 \(game.pot)").font(.system(size: 9)).foregroundStyle(.secondary)
+                        Spacer()
+                        if game.currentPlayerIndex == 0 && game.stage != .handover {
+                            let tc = game.toCall(for: 0)
+                            Text(tc == 0 ? "该你过牌" : "需跟 \(tc)")
+                                .font(.system(size: 9)).foregroundStyle(tc == 0 ? Color.secondary : Color.orange)
+                        } else if let w = game.winnerInfo {
+                            Text(w).font(.system(size: 9)).foregroundStyle(.green).lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            SeatView(player: game.players[0], isCurrent: game.currentPlayerIndex == 0, reveal: true, isHuman: true)
+            if game.stage == .handover {
+                Button(intent: WidgetTapIntent(kind: kind, action: .deal)) {
+                    Label("下一手", systemImage: "play.circle.fill")
+                        .font(.caption)
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                        .background(Color.green.opacity(0.2)).foregroundStyle(.green)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            } else if game.currentPlayerIndex == 0 && !game.players[0].folded {
+                PokerActionBar(game: game, kind: kind)
+            } else {
+                Text(game.winnerInfo ?? "等待其他玩家行动…")
+                    .font(.system(size: 9)).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 4)
+            }
+        }
+        .padding(6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
+        )
+    }
+}
+
+// MARK: - Poker UI pieces
+
+private struct PokerCardView: View {
+    let card: Card
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 2).fill(Color.white)
+            VStack(spacing: 0) {
+                Text(card.rank.label).font(.system(size: 9, weight: .bold))
+                Text(card.suit.symbol).font(.system(size: 9))
+            }
+            .foregroundStyle(card.suit.isRed ? Color.red : Color.black)
+        }
+        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.gray.opacity(0.4), lineWidth: 0.5))
+    }
+}
+
+private struct CommunityView: View {
+    let cards: [Card]
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<5, id: \.self) { i in
+                if i < cards.count {
+                    PokerCardView(card: cards[i]).frame(width: 22, height: 30)
+                } else {
+                    RoundedRectangle(cornerRadius: 2)
+                        .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
+                        .frame(width: 22, height: 30)
+                }
+            }
+        }
+    }
+}
+
+private struct SeatView: View {
+    let player: PokerPlayer
+    let isCurrent: Bool
+    let reveal: Bool
+    var isHuman: Bool = false
+
+    var body: some View {
+        let cardW: CGFloat = isHuman ? 26 : 16
+        let cardH: CGFloat = isHuman ? 36 : 22
+        VStack(spacing: 1) {
+            HStack(spacing: 2) {
+                if isCurrent {
+                    Image(systemName: "hand.point.up.fill").font(.system(size: 9)).foregroundStyle(.yellow)
+                }
+                Text(player.name).font(.system(size: isHuman ? 11 : 9, weight: .medium)).lineLimit(1)
+                Spacer(minLength: 0)
+                Text("\(player.chips)").font(.system(size: isHuman ? 11 : 9, weight: .semibold))
+            }
+            HStack(spacing: 2) {
+                ForEach(0..<2, id: \.self) { idx in
+                    if (reveal || player.isHuman), idx < player.hand.count {
+                        PokerCardView(card: player.hand[idx]).frame(width: cardW, height: cardH)
+                    } else {
+                        RoundedRectangle(cornerRadius: 2).fill(Color.black.opacity(0.55))
+                            .frame(width: cardW, height: cardH)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if player.betThisRound > 0 {
+                Text("下注 \(player.betThisRound)").font(.system(size: 8)).foregroundStyle(.orange)
+            }
+            if player.folded {
+                Text("已弃牌").font(.system(size: 8)).foregroundStyle(.gray)
+            } else if player.isAllIn {
+                Text("全下").font(.system(size: 8)).foregroundStyle(.red)
+            }
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(isCurrent ? Color.yellow.opacity(0.16) : Color(.secondarySystemBackground))
+                .overlay(RoundedRectangle(cornerRadius: 6)
+                    .stroke(isCurrent ? Color.yellow : Color.clear, lineWidth: 1.5))
+        )
+    }
+}
+
+private struct PokerActionBar: View {
+    let game: PokerGame
+    let kind: String
+    var body: some View {
+        let toCall = game.toCall(for: 0)
+        HStack(spacing: 6) {
+            Spacer()
+            Button(intent: WidgetTapIntent(kind: kind, action: .fold)) {
+                Label("弃牌", systemImage: "xmark").font(.caption2)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Color.red.opacity(0.15)).foregroundStyle(.red)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            if toCall == 0 {
+                Button(intent: WidgetTapIntent(kind: kind, action: .check)) {
+                    Label("过牌", systemImage: "checkmark").font(.caption2)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color(.secondarySystemBackground)).foregroundStyle(.primary)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button(intent: WidgetTapIntent(kind: kind, action: .call)) {
+                    Label("跟注 \(toCall)", systemImage: "hand.raised").font(.caption2)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.blue.opacity(0.15)).foregroundStyle(.blue)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            Button(intent: WidgetTapIntent(kind: kind, action: .raise)) {
+                Label("加注", systemImage: "arrow.up").font(.caption2)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Color.green.opacity(0.18)).foregroundStyle(.green)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            Spacer()
+        }
+    }
+}

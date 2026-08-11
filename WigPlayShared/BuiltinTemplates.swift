@@ -7,5 +7,5 @@ import Foundation
 /// templates by kind. New games are added here as they are implemented.
 public func registerBuiltinTemplates() {
     TemplateRegistry.shared.register(GomokuTemplate())
-    TemplateRegistry.shared.register(LightBoardTemplate())
+    TemplateRegistry.shared.register(PokerTemplate())
 }

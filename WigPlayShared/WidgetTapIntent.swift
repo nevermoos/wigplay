@@ -12,6 +12,11 @@ public enum WidgetAction: String, AppEnum {
     case none = "none"
     case undo = "undo"
     case reset = "reset"
+    case fold = "fold"
+    case check = "check"
+    case call = "call"
+    case raise = "raise"
+    case deal = "deal"
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation { "动作" }
 
@@ -20,6 +25,11 @@ public enum WidgetAction: String, AppEnum {
             .none: DisplayRepresentation(title: "落子"),
             .undo: DisplayRepresentation(title: "悔棋", subtitle: "撤销上一步"),
             .reset: DisplayRepresentation(title: "重来", subtitle: "清空棋盘"),
+            .fold: DisplayRepresentation(title: "弃牌", subtitle: "放弃本手"),
+            .check: DisplayRepresentation(title: "过牌", subtitle: "不下注"),
+            .call: DisplayRepresentation(title: "跟注", subtitle: "跟平当前注"),
+            .raise: DisplayRepresentation(title: "加注", subtitle: "提高下注"),
+            .deal: DisplayRepresentation(title: "发牌", subtitle: "开始下一手"),
         ]
     }
 }
@@ -76,6 +86,10 @@ public struct WidgetTapIntent: AppIntent {
             if template.supportsAI, result == .accepted {
                 _ = template.aiRespond(&data)
             }
+        default:
+            // fold/check/call/raise/deal — template-specific intent actions
+            // (e.g. a poker table). Board games like Gomoku never hit this.
+            _ = template.applyIntentAction(&data, action: action)
         }
 
         template.saveState(data, store)
@@ -94,7 +108,7 @@ public struct WidgetTapIntent: AppIntent {
 /// template is registered so it appears in the picker.
 public enum WidgetGameOption: String, AppEnum {
     case gomoku = "gomoku"
-    case lightboard = "lightboard"
+    case poker = "poker"
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation {
         "小游戏"
@@ -103,7 +117,7 @@ public enum WidgetGameOption: String, AppEnum {
     public static var caseDisplayRepresentations: [WidgetGameOption: DisplayRepresentation] {
         [
             .gomoku: DisplayRepresentation(title: "五子棋", subtitle: "15×15 落子对弈"),
-            .lightboard: DisplayRepresentation(title: "灯光板", subtitle: "点亮格子的小玩具"),
+            .poker: DisplayRepresentation(title: "德州扑克", subtitle: "1 人 vs 3 AI 人机对战"),
         ]
     }
 }
