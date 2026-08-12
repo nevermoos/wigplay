@@ -539,6 +539,10 @@ public struct PokerTemplate: WidgetGameTemplate {
     public func cellView(state: PokerGame, position: GridPosition) -> EmptyView { EmptyView() }
 
     public func applyIntentAction(_ s: inout PokerGame, action: WidgetAction) -> TapResult {
+        // 兼容旧版 4 人存档：人数不足时重置为 6 人新局，避免后续 players[5] 越界
+        if s.players.count != PokerGame().players.count {
+            s = PokerGame()
+        }
         switch action {
         case .deal:
             s.startNextHand()
@@ -552,7 +556,11 @@ public struct PokerTemplate: WidgetGameTemplate {
     }
 
     public func boardView(stateData: Data) -> AnyView {
-        let game = (try? JSONDecoder().decode(PokerGame.self, from: stateData)) ?? PokerGame()
+        // 解码可能为旧版存档（如 4 人局）。6 人桌 UI 直接访问 players[5]，
+        // 若存档人数不足会数组越界崩溃；此处强制归一为 6 人，避免运行时崩溃。
+        let decoded = try? JSONDecoder().decode(PokerGame.self, from: stateData)
+        let expectedCount = PokerGame().players.count
+        let game = (decoded?.players.count == expectedCount) ? decoded! : PokerGame()
         return AnyView(
             GeometryReader { geo in
                 let W = geo.size.width

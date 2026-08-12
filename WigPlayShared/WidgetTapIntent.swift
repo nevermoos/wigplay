@@ -117,7 +117,7 @@ public enum WidgetGameOption: String, AppEnum {
     public static var caseDisplayRepresentations: [WidgetGameOption: DisplayRepresentation] {
         [
             .gomoku: DisplayRepresentation(title: "五子棋", subtitle: "15×15 落子对弈"),
-            .poker: DisplayRepresentation(title: "德州扑克", subtitle: "1 人 vs 3 AI 人机对战"),
+            .poker: DisplayRepresentation(title: "德州扑克", subtitle: "1 人 vs 5 AI 人机对战"),
         ]
     }
 }
