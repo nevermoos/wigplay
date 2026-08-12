@@ -16,6 +16,7 @@ public enum WidgetAction: String, AppEnum {
     case check = "check"
     case call = "call"
     case raise = "raise"
+    case allIn = "allIn"
     case deal = "deal"
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation { "动作" }
@@ -29,6 +30,7 @@ public enum WidgetAction: String, AppEnum {
             .check: DisplayRepresentation(title: "过牌", subtitle: "不下注"),
             .call: DisplayRepresentation(title: "跟注", subtitle: "跟平当前注"),
             .raise: DisplayRepresentation(title: "加注", subtitle: "提高下注"),
+            .allIn: DisplayRepresentation(title: "全押", subtitle: "押上全部筹码"),
             .deal: DisplayRepresentation(title: "发牌", subtitle: "开始下一手"),
         ]
     }
