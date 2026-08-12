@@ -3,17 +3,22 @@ import SwiftUI
 
 /// Desktop calculator widget template.
 ///
-/// Like the poker table it overrides `boardView` with a bespoke layout (no
-/// grid of stones). The two-line readout keeps the *entire* typed expression —
-/// every `+ − × ÷` included — on the top line (wrapping across lines as it
-/// grows) while the large bottom line shows the active operand or the result.
+/// Mirrors the Poker template's flat, light aesthetic so the three widgets read
+/// as one family: a light-gray canvas (`0xF2F3F5`), white rounded-rect keys
+/// with hairline `0xDDDDDD` borders, ink text (`0x333333`), teal operators
+/// (`0x14B8A6`) and a green "=" action (`0x32C76B`) — the exact palette Poker
+/// uses. Typography is `.rounded`, matching the rest of the app.
+///
+/// The two-line readout keeps the *entire* typed expression — every
+/// `+ − × ÷` included — on the top line (wrapping as it grows) while the large
+/// bottom line shows the active operand or the result.
 public struct CalculatorTemplate: WidgetGameTemplate {
     public typealias State = CalcState
     public typealias CellView = EmptyView
 
     public let kind = "calculator"
     public let displayName = "计算器"
-    public let description = "桌面多行显示的科学计算器：完整保留加减乘除输入过程。"
+    public let description = "桌面多行显示计算器：完整保留加减乘除输入过程。"
     public let rows = 1
     public let cols = 1
     public let accentColor: Color
@@ -22,7 +27,8 @@ public struct CalculatorTemplate: WidgetGameTemplate {
     public let supportsAI = false
 
     public init() {
-        self.accentColor = Color(hex: 0xFF9F0A)
+        // Teal accent, same as Poker — keeps the picker list visually coherent.
+        self.accentColor = Color(hex: 0x14B8A6)
     }
 
     public func initialState() -> CalcState { CalcState() }
@@ -42,28 +48,39 @@ public struct CalculatorTemplate: WidgetGameTemplate {
     }
 }
 
-// MARK: - Theme
+// MARK: - Theme (flat, light — mirrors Poker's FlatTheme palette)
 
 private struct CalculatorTheme {
-    static let bg          = Color(hex: 0x1C1C1E)
-    static let screen      = Color(hex: 0x1C1C1E)
-    static let digitBg     = Color(hex: 0x333336)
-    static let digitFg     = Color.white
-    static let funcBg      = Color(hex: 0xA5A5A5)
-    static let funcFg      = Color.black
-    static let opBg        = Color(hex: 0xFF9F0A)
+    static let bg          = Color(hex: 0xF2F3F5)
+    static let exprColor   = Color(hex: 0x8A8A8E)
+    static let resultColor = Color(hex: 0x1C1C1E)
+    static let errorColor  = Color(hex: 0xE5484D)
+
+    static let digitBg     = Color(hex: 0xFFFFFF)
+    static let digitFg     = Color(hex: 0x333333)
+    static let digitBorder = Color(hex: 0xDDDDDD)
+
+    static let funcBg      = Color(hex: 0xE6E8EB)
+    static let funcFg      = Color(hex: 0x333333)
+
+    static let opBg        = Color(hex: 0x14B8A6)
     static let opFg        = Color.white
-    static let exprColor   = Color(hex: 0x9A9A9E)
-    static let resultColor = Color.white
+
+    static let equalBg     = Color(hex: 0x32C76B)
+    static let equalFg     = Color.white
+
+    static let keyRadiusF: CGFloat = 0.22
+    static let keyShadowOpacity: CGFloat = 0.05
 }
 
 private enum CalcButtonStyle {
-    case digit, `func`, op
+    case digit, `func`, op, equal
     var bg: Color {
         switch self {
         case .digit: return CalculatorTheme.digitBg
         case .func:  return CalculatorTheme.funcBg
         case .op:    return CalculatorTheme.opBg
+        case .equal: return CalculatorTheme.equalBg
         }
     }
     var fg: Color {
@@ -71,6 +88,14 @@ private enum CalcButtonStyle {
         case .digit: return CalculatorTheme.digitFg
         case .func:  return CalculatorTheme.funcFg
         case .op:    return CalculatorTheme.opFg
+        case .equal: return CalculatorTheme.equalFg
+        }
+    }
+    /// Only digit keys get a hairline border (matches Poker's bordered cards).
+    var borderWidth: CGFloat {
+        switch self {
+        case .digit: return 1
+        default:     return 0
         }
     }
 }
@@ -96,53 +121,67 @@ private struct CalculatorBoard: View {
         GeometryReader { geo in
             let W = geo.size.width
             let H = geo.size.height
-            let pad: CGFloat = 10
-            let gap: CGFloat = 8
-            let buttonSize = (W - pad * 2 - gap * 3) / 4
-            let fontSize = buttonSize * 0.40
-            let displayH = max(H * 0.30, buttonSize * 1.15)
-            let gridH = H - displayH - pad * 2
+
+            // Compact padding / gap so the whole keypad fits the widget bounds.
+            let pad: CGFloat = 7
+            let gap: CGFloat = 5
+            let displayH = H * 0.18
+            let gridAreaH = H - displayH - pad * 2
+            let gridAreaW = W - pad * 2
+
+            // Size keys by the *tighter* of the two constraints — 4 columns
+            // across the width, 5 rows down the height — so the 4×5 grid can
+            // never overflow or truncate inside the small widget boundary.
+            let bw = (gridAreaW - gap * 3) / 4
+            let bh = (gridAreaH - gap * 4) / 5
+            let buttonSize = min(bw, bh)
+            let fontSize = buttonSize * 0.38
+            let exprFont = buttonSize * 0.30
+            let resultFont = buttonSize * 0.62
+            let radius = buttonSize * CalculatorTheme.keyRadiusF
 
             let layout: [[CalcKey]] = [
-                [ CalcKey("AC", key: "C", .func),  CalcKey("⌫", key: "⌫", .func), CalcKey("%", key: "%", .func), CalcKey("÷", key: "÷", .op) ],
-                [ CalcKey("7", key: "7"),          CalcKey("8", key: "8"),       CalcKey("9", key: "9"),       CalcKey("×", key: "×", .op) ],
-                [ CalcKey("4", key: "4"),          CalcKey("5", key: "5"),       CalcKey("6", key: "6"),       CalcKey("−", key: "−", .op) ],
-                [ CalcKey("1", key: "1"),          CalcKey("2", key: "2"),       CalcKey("3", key: "3"),       CalcKey("+", key: "+", .op) ],
-                [ CalcKey("±", key: "±", .func),   CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func), CalcKey("=", key: "=", .op) ],
+                [ CalcKey("AC", key: "C", .func), CalcKey("⌫", key: "⌫", .func), CalcKey("%", key: "%", .func), CalcKey("÷", key: "÷", .op) ],
+                [ CalcKey("7", key: "7"),       CalcKey("8", key: "8"),       CalcKey("9", key: "9"),       CalcKey("×", key: "×", .op) ],
+                [ CalcKey("4", key: "4"),       CalcKey("5", key: "5"),       CalcKey("6", key: "6"),       CalcKey("−", key: "−", .op) ],
+                [ CalcKey("1", key: "1"),       CalcKey("2", key: "2"),       CalcKey("3", key: "3"),       CalcKey("+", key: "+", .op) ],
+                [ CalcKey("±", key: "±", .func),CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func),CalcKey("=", key: "=", .equal) ],
             ]
 
             VStack(spacing: pad) {
-                // Two-line readout (top: full expression w/ operators; bottom: result).
+                // Two-line readout: top = full expression (wraps), bottom = result.
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(state.displayTop)
-                        .font(.system(size: fontSize * 0.50, design: .monospaced))
+                        .font(.system(size: exprFont, design: .rounded))
                         .foregroundStyle(CalculatorTheme.exprColor)
                         .lineLimit(nil)
-                        .minimumScaleFactor(0.35)
+                        .minimumScaleFactor(0.4)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .multilineTextAlignment(.trailing)
                     Text(state.displayBottom)
-                        .font(.system(size: fontSize * 0.92, weight: .light, design: .rounded))
-                        .foregroundStyle(state.error != nil ? Color.red : CalculatorTheme.resultColor)
-                        .minimumScaleFactor(0.40)
+                        .font(.system(size: resultFont, weight: .semibold, design: .rounded))
+                        .foregroundStyle(state.error != nil ? CalculatorTheme.errorColor : CalculatorTheme.resultColor)
+                        .minimumScaleFactor(0.45)
+                        .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .multilineTextAlignment(.trailing)
                 }
                 .padding(.horizontal, pad)
                 .frame(height: displayH, alignment: .bottom)
 
-                // 4 × 5 button grid.
+                // 4 × 5 key grid, centered horizontally.
                 VStack(spacing: gap) {
                     ForEach(layout.indices, id: \.self) { r in
                         HStack(spacing: gap) {
                             ForEach(layout[r]) { k in
                                 CalcButton(key: k, kind: "calculator",
-                                           size: buttonSize, fontSize: fontSize)
+                                           size: buttonSize, fontSize: fontSize, radius: radius)
                             }
                         }
                     }
                 }
-                .frame(height: gridH)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(height: gridAreaH)
             }
             .padding(pad)
             .frame(width: W, height: H, alignment: .top)
@@ -156,6 +195,7 @@ private struct CalcButton: View {
     let kind: String
     let size: CGFloat
     let fontSize: CGFloat
+    let radius: CGFloat
 
     var body: some View {
         Button(intent: WidgetTapIntent(kind: kind, key: key.key)) {
@@ -163,7 +203,15 @@ private struct CalcButton: View {
                 .font(.system(size: fontSize, weight: .medium, design: .rounded))
                 .foregroundStyle(key.style.fg)
                 .frame(width: size, height: size)
-                .background(Circle().fill(key.style.bg))
+                .background(
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(key.style.bg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                .stroke(CalculatorTheme.digitBorder, lineWidth: key.style.borderWidth)
+                        )
+                        .shadow(color: .black.opacity(CalculatorTheme.keyShadowOpacity), radius: 2.5, x: 0, y: 1)
+                )
         }
         .buttonStyle(.plain)
     }

@@ -187,6 +187,10 @@ public struct CalcState: Codable, Equatable {
     }
 
     private mutating func pressEquals() {
+        // Already showing a result: a second "=" is a no-op so we never
+        // re-append the result as a fresh operand (which would corrupt the math,
+        // e.g. "2+3=" → 5, then "=" would evaluate "2+3+5").
+        if evaluated { return }
         if error != nil { return }
         guard !tokens.isEmpty || !current.isEmpty else { return }
 

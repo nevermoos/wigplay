@@ -10,7 +10,7 @@
 - **大尺寸交互**：组件采用 `systemLarge`，15×15 五子棋也能舒适地点击落子。
 - **跨进程状态同步**：主 App 与 Widget 扩展通过 **App Groups** 共享棋盘状态，并以 **Darwin 通知** 实时互刷。
 - **Timeline 驱动刷新**：`WidgetTapIntent` 在每次点击后写回状态并调用 `WidgetCenter.reloadTimelines`，实现事件驱动的组件更新。
-- **已落地模板**：五子棋（15×15，含五连胜负判定）、德州扑克（1 人 vs 5 AI）、计算器（桌面多行显示，完整保留加减乘除输入过程）。
+- **已落地模板**：五子棋（15×15，含五连胜负判定）、德州扑克（1 人 vs 5 AI）、计算器（桌面多行显示，完整保留加减乘除输入过程；扁平浅色 UI 与德州扑克风格统一，紧凑布局适配小组件边界）。
 
 ## 架构
 
@@ -113,4 +113,5 @@ TemplateRegistry.shared.register(MyGame())
 | `feat(widget)` | Widget Extension 脚手架并接入注册表 |
 | `feat(gomoku)` | 五子棋桌面小组件（15×15 落子 + 五连胜负判定） |
 | `feat(calculator)` | 计算器桌面小组件（多行显示 + 优先级表达式求值） |
+| `style(calculator)` | 计算器重构：修复连续运算逻辑、扁平浅色 UI 对齐德州扑克、按键按宽高双约束自适应不溢出 |
 | `build(config)`| Xcode 工程生成、entitlements、README |
