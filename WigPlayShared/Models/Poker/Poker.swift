@@ -525,6 +525,13 @@ public struct PokerTemplate: WidgetGameTemplate {
     public let showsBoardGrid = false
     public let supportsAI = false
 
+    /// 组件画布底色（与牌桌一致的绿色渐变）。同时作为 WidgetKit 的
+    /// `containerBackground`，确保组件整体（含圆角边缘）不再透出白色。
+    public static var widgetBackground: some View {
+        LinearGradient(colors: [PokerTheme.feltTop, PokerTheme.feltEdge],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
     public func initialState() -> PokerGame { PokerGame() }
 
     public func applyTap(_ s: inout PokerGame, at p: GridPosition) -> TapResult { .rejected }
@@ -547,71 +554,99 @@ public struct PokerTemplate: WidgetGameTemplate {
     public func boardView(stateData: Data) -> AnyView {
         let game = (try? JSONDecoder().decode(PokerGame.self, from: stateData)) ?? PokerGame()
         return AnyView(
-            VStack(spacing: 6) {
-                // Header: 标题 + 阶段徽章 + 手数
-                HStack(spacing: 6) {
-                    Image(systemName: "suit.spade.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text("德州扑克")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                    Spacer(minLength: 0)
-                    StageBadge(stage: game.stage)
-                    Text("第 \(game.handNumber) 手")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-                .padding(.horizontal, 4)
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
 
-                // 牌桌台面
-                ZStack {
-                    RoundedRectangle(cornerRadius: PokerTheme.tableRadius, style: .continuous)
-                        .fill(LinearGradient(colors: [PokerTheme.feltTop, PokerTheme.feltBottom],
-                                             startPoint: .top, endPoint: .bottom))
-                        .overlay(RoundedRectangle(cornerRadius: PokerTheme.tableRadius, style: .continuous)
-                            .stroke(PokerTheme.rail, lineWidth: 4))
-                    VStack(spacing: 8) {
-                        // 三位对手环绕台面顶部
-                        HStack(spacing: 6) {
-                            SeatView(player: game.players[1], isCurrent: game.currentPlayerIndex == 1, reveal: game.stage == .handover)
-                            SeatView(player: game.players[2], isCurrent: game.currentPlayerIndex == 2, reveal: game.stage == .handover)
-                            SeatView(player: game.players[3], isCurrent: game.currentPlayerIndex == 3, reveal: game.stage == .handover)
-                        }
-                        // 公共牌 + 底池
-                        VStack(spacing: 4) {
-                            CommunityView(cards: game.community)
-                            HStack(spacing: 4) {
-                                Image(systemName: "banknote.fill")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(PokerTheme.potGold)
-                                Text("底池 \(game.pot)")
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                                    .foregroundStyle(PokerTheme.potGold)
-                                Spacer(minLength: 0)
-                                if game.currentPlayerIndex == 0 && game.stage != .handover {
-                                    let tc = game.toCall(for: 0)
-                                    Text(tc == 0 ? "该你过牌" : "需跟 \(tc)")
-                                        .font(.system(size: 11, weight: .semibold))
-                                        .foregroundStyle(tc == 0 ? Color.white.opacity(0.85) : PokerTheme.turnGold)
-                                }
-                            }
-                            .padding(.horizontal, 6)
-                        }
+                // 确定性尺寸预算：所有区域高度 / 卡牌尺寸都只由「固定的组件尺寸」
+                // 推导，绝不依赖游戏状态。这样内容永远不溢出、也不会随状态回流缩放。
+                let outerPad: CGFloat = 8
+                let gap: CGFloat = 6
+                let innerPad: CGFloat = 6
+                let headerH = min(max(h * 0.07, 20), 26)
+                let actionH = min(max(h * 0.105, 36), 46)
+
+                let humanCardW = min(max(w * 0.11, 32), 44)
+                let humanCardH = humanCardW / 0.7
+                let humanH = humanCardH + 16
+
+                let tableH = max(80.0, h - outerPad * 2 - headerH - actionH - humanH - gap * 3)
+                let tableInnerH = tableH - innerPad * 2
+
+                // 公共牌与对手手牌的高度受台面可用高度约束，保证整桌不溢出。
+                let commCardW = min(max(w * 0.115, 28), 48)
+                let commCardH = min(commCardW / 0.7, tableInnerH * 0.42)
+                let aiCardW = min(max(w * 0.08, 23), 26)
+                let aiCardH = min(aiCardW / 0.7, tableInnerH * 0.42)
+
+                VStack(spacing: gap) {
+                    // Header: 标题 + 阶段徽章 + 手数
+                    HStack(spacing: 6) {
+                        Image(systemName: "suit.spade.fill")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text("德州扑克")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                        Spacer(minLength: 0)
+                        StageBadge(stage: game.stage)
+                        Text("第 \(game.handNumber) 手")
+                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.85))
                     }
-                    .padding(10)
+                    .frame(height: headerH)
+                    .padding(.horizontal, 4)
+
+                    // 牌桌台面
+                    ZStack {
+                        RoundedRectangle(cornerRadius: PokerTheme.tableRadius, style: .continuous)
+                            .fill(LinearGradient(colors: [PokerTheme.feltTop, PokerTheme.feltBottom],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .overlay(RoundedRectangle(cornerRadius: PokerTheme.tableRadius, style: .continuous)
+                                .stroke(PokerTheme.rail, lineWidth: 4))
+                        VStack(spacing: gap) {
+                            // 三位对手环绕台面顶部（紧凑横向席位）
+                            HStack(spacing: 6) {
+                                SeatView(player: game.players[1], isCurrent: game.currentPlayerIndex == 1, reveal: game.stage == .handover, cardW: aiCardW, cardH: aiCardH)
+                                SeatView(player: game.players[2], isCurrent: game.currentPlayerIndex == 2, reveal: game.stage == .handover, cardW: aiCardW, cardH: aiCardH)
+                                SeatView(player: game.players[3], isCurrent: game.currentPlayerIndex == 3, reveal: game.stage == .handover, cardW: aiCardW, cardH: aiCardH)
+                            }
+                            // 公共牌 + 底池
+                            VStack(spacing: 4) {
+                                CommunityView(cards: game.community, cardW: commCardW, cardH: commCardH)
+                                HStack(spacing: 4) {
+                                    Image(systemName: "banknote.fill")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(PokerTheme.potGold)
+                                    Text("底池 \(game.pot)")
+                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .foregroundStyle(PokerTheme.potGold)
+                                    Spacer(minLength: 0)
+                                    if game.currentPlayerIndex == 0 && game.stage != .handover {
+                                        let tc = game.toCall(for: 0)
+                                        Text(tc == 0 ? "该你过牌" : "需跟 \(tc)")
+                                            .font(.system(size: 11, weight: .semibold))
+                                            .foregroundStyle(tc == 0 ? Color.white.opacity(0.85) : PokerTheme.turnGold)
+                                    }
+                                }
+                                .padding(.horizontal, 6)
+                            }
+                        }
+                        .padding(innerPad)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: tableH, maxHeight: tableH)
+
+                    // 玩家座位（放大突出）
+                    SeatView(player: game.players[0], isCurrent: game.currentPlayerIndex == 0, reveal: true, isHuman: true, cardW: humanCardW, cardH: humanCardH)
+
+                    // 操作区 / 状态
+                    actionArea(game: game)
+                        .frame(maxWidth: .infinity, minHeight: actionH, maxHeight: actionH)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                // 玩家座位（放大突出）
-                SeatView(player: game.players[0], isCurrent: game.currentPlayerIndex == 0, reveal: true, isHuman: true)
-
-                // 操作区 / 状态
-                actionArea(game: game)
+                .padding(outerPad)
+                .frame(width: w, height: h)
+                .background(PokerTemplate.widgetBackground)
             }
-            .padding(8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(PokerTheme.feltEdge)
         )
     }
 
@@ -745,15 +780,17 @@ private struct PokerCardBack: View {
 
 private struct CommunityView: View {
     let cards: [Card]
+    let cardW: CGFloat
+    let cardH: CGFloat
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<5, id: \.self) { i in
                 if i < cards.count {
-                    PokerCardView(card: cards[i], size: CGSize(width: 34, height: 48))
+                    PokerCardView(card: cards[i], size: CGSize(width: cardW, height: cardH))
                 } else {
                     RoundedRectangle(cornerRadius: PokerTheme.cardRadius, style: .continuous)
                         .stroke(Color.white.opacity(0.35), lineWidth: 1)
-                        .frame(width: 34, height: 48)
+                        .frame(width: cardW, height: cardH)
                 }
             }
         }
@@ -765,32 +802,13 @@ private struct SeatView: View {
     let isCurrent: Bool
     let reveal: Bool
     var isHuman: Bool = false
-
-    private var cardW: CGFloat { isHuman ? 40 : 28 }
-    private var cardH: CGFloat { isHuman ? 56 : 40 }
+    let cardW: CGFloat
+    let cardH: CGFloat
 
     var body: some View {
-        VStack(spacing: 3) {
-            HStack(spacing: 4) {
-                if isCurrent {
-                    Image(systemName: "hand.point.up.fill")
-                        .font(.system(size: 11))
-                        .foregroundStyle(PokerTheme.turnGold)
-                }
-                Text(player.name)
-                    .font(.system(size: isHuman ? 13 : 11, weight: .semibold))
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
-                Spacer(minLength: 0)
-                HStack(spacing: 2) {
-                    Image(systemName: "circle.grid.3x3.fill")
-                        .font(.system(size: isHuman ? 10 : 9))
-                    Text("\(player.chips)")
-                        .font(.system(size: isHuman ? 13 : 11, weight: .bold, design: .rounded))
-                }
-                .foregroundStyle(.white.opacity(0.92))
-            }
-            HStack(spacing: 4) {
+        HStack(spacing: 5) {
+            // 手牌（对手在摊牌前显示牌背）
+            HStack(spacing: 3) {
                 ForEach(0..<2, id: \.self) { idx in
                     if (reveal || player.isHuman), idx < player.hand.count {
                         PokerCardView(card: player.hand[idx], size: CGSize(width: cardW, height: cardH))
@@ -798,26 +816,48 @@ private struct SeatView: View {
                         PokerCardBack(size: CGSize(width: cardW, height: cardH))
                     }
                 }
-                Spacer(minLength: 0)
             }
-            if player.folded {
-                Text("弃牌")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(PokerTheme.danger.opacity(0.9))
-            } else if player.isAllIn {
-                Text("全下")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(PokerTheme.danger)
-            } else if player.betThisRound > 0 {
-                Text("下注 \(player.betThisRound)")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(PokerTheme.turnGold.opacity(0.22))
-                    .foregroundStyle(PokerTheme.turnGold)
-                    .clipShape(Capsule())
+            // 信息列：昵称 + 筹码 + 下注 / 状态
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 2) {
+                    if isCurrent {
+                        Image(systemName: "hand.point.up.fill")
+                            .font(.system(size: isHuman ? 11 : 9))
+                            .foregroundStyle(PokerTheme.turnGold)
+                    }
+                    Text(player.name)
+                        .font(.system(size: isHuman ? 12 : 10, weight: .semibold))
+                        .lineLimit(1)
+                        .foregroundStyle(.white)
+                }
+                HStack(spacing: 2) {
+                    Image(systemName: "circle.grid.3x3.fill")
+                        .font(.system(size: isHuman ? 9 : 8))
+                    Text("\(player.chips)")
+                        .font(.system(size: isHuman ? 11 : 9, weight: .bold, design: .rounded))
+                }
+                .foregroundStyle(.white.opacity(0.92))
+                if player.folded {
+                    Text("弃牌")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(PokerTheme.danger.opacity(0.9))
+                } else if player.isAllIn {
+                    Text("全下")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(PokerTheme.danger)
+                } else if player.betThisRound > 0 {
+                    // 对手用更紧凑的「注 X」以适配狭窄席位；人类席位空间充足用完整文案。
+                    let betLabel = isHuman ? "下注 \(player.betThisRound)" : "注 \(player.betThisRound)"
+                    Text(betLabel)
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(PokerTheme.turnGold.opacity(0.22))
+                        .foregroundStyle(PokerTheme.turnGold)
+                        .clipShape(Capsule())
+                }
             }
         }
-        .padding(6)
+        .padding(5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: PokerTheme.seatRadius, style: .continuous)

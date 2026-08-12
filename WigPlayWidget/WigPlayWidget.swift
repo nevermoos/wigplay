@@ -57,7 +57,7 @@ struct WigPlayWidget: Widget {
         ) { entry in
             WidgetBoardView(entry: entry)
                 .containerBackground(for: .widget) {
-                    Color(.systemBackground)
+                    PokerTemplate.widgetBackground
                 }
         }
         .configurationDisplayName("WigPlay 互动棋盘")
