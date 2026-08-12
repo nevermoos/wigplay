@@ -857,36 +857,44 @@ private struct PokerActionBar: View {
     let kind: String
     var body: some View {
         let toCall = game.toCall(for: 0)
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Spacer()
             Button(intent: WidgetTapIntent(kind: kind, action: .fold)) {
-                Label("弃牌", systemImage: "xmark").font(.caption2)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Color.red.opacity(0.15)).foregroundStyle(.red)
+                Label("弃牌", systemImage: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(PokerTheme.danger.opacity(0.22))
+                    .foregroundStyle(PokerTheme.danger)
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
             if toCall == 0 {
                 Button(intent: WidgetTapIntent(kind: kind, action: .check)) {
-                    Label("过牌", systemImage: "checkmark").font(.caption2)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color(.secondarySystemBackground)).foregroundStyle(.primary)
+                    Label("过牌", systemImage: "checkmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(Color.white.opacity(0.16))
+                        .foregroundStyle(.white)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
             } else {
                 Button(intent: WidgetTapIntent(kind: kind, action: .call)) {
-                    Label("跟注 \(toCall)", systemImage: "hand.raised").font(.caption2)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.blue.opacity(0.15)).foregroundStyle(.blue)
+                    Label("跟注 \(toCall)", systemImage: "hand.raised")
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(PokerTheme.callBlue.opacity(0.30))
+                        .foregroundStyle(.white)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
             Button(intent: WidgetTapIntent(kind: kind, action: .raise)) {
-                Label("加注", systemImage: "arrow.up").font(.caption2)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Color.green.opacity(0.18)).foregroundStyle(.green)
+                Label("加注", systemImage: "arrow.up")
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(PokerTheme.raiseGreen.opacity(0.34))
+                    .foregroundStyle(.white)
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
