@@ -78,6 +78,8 @@ extension WidgetGameTemplate {
         VStack(spacing: 0) {
             GeometryReader { geo in
                 let side = min(geo.size.width, geo.size.height)
+                let cellW = side / CGFloat(cols)
+                let cellH = side / CGFloat(rows)
                 ZStack {
                     if showsBoardGrid {
                         Color.white
@@ -86,19 +88,15 @@ extension WidgetGameTemplate {
                             .stroke(Color.gray.opacity(0.55), lineWidth: 1)
                             .frame(width: side, height: side)
                     }
-                    Grid(
-                        horizontalSpacing: showsBoardGrid ? 0 : 2,
-                        verticalSpacing: showsBoardGrid ? 0 : 2
-                    ) {
+                    VStack(spacing: 0) {
                         ForEach(0..<rows, id: \.self) { r in
-                            GridRow {
+                            HStack(spacing: 0) {
                                 ForEach(0..<cols, id: \.self) { c in
                                     Button(intent: WidgetTapIntent(kind: kind, row: r, col: c)) {
                                         cellView(state: state, position: GridPosition(r, c))
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                            .frame(width: cellW, height: cellH)
                                     }
                                     .buttonStyle(.plain)
-                                    .aspectRatio(1, contentMode: .fit)
                                 }
                             }
                         }

@@ -126,7 +126,7 @@ private struct CalculatorBoard: View {
             let pad: CGFloat = 7
             let gap: CGFloat = 5
             let displayH = H * 0.18
-            let gridAreaH = H - displayH - pad * 2
+            let gridAreaH = H - displayH - pad * 3
             let gridAreaW = W - pad * 2
 
             // Size keys by the *tighter* of the two constraints — 4 columns
