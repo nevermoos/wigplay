@@ -600,32 +600,116 @@ public struct PokerTemplate: WidgetGameTemplate {
 
 // MARK: - Poker UI pieces
 
+// MARK: - Design tokens
+
+fileprivate extension Color {
+    /// Builds a `Color` from an `0xRRGGBB` integer literal.
+    init(hex: UInt32) {
+        let r = Double((hex >> 16) & 0xFF) / 255
+        let g = Double((hex >> 8) & 0xFF) / 255
+        let b = Double(hex & 0xFF) / 255
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: 1)
+    }
+}
+
+/// Central design language for the poker table widget. Keeping every color,
+/// radius and card dimension in one place makes the board read as a single
+/// coherent "table" instead of a pile of ad-hoc stacks.
+private enum PokerTheme {
+    // Felt (牌桌台面)
+    static let feltTop = Color(hex: 0x12794F)
+    static let feltBottom = Color(hex: 0x0B5436)
+    static let feltEdge = Color(hex: 0x063A25)
+    static let rail = Color(hex: 0x07291B)           // 桌沿外圈
+
+    // Cards (卡牌)
+    static let cardFace = Color(hex: 0xFAFAFC)
+    static let cardBack = Color(hex: 0x16284D)
+    static let cardBackAccent = Color(hex: 0x2E4A86)
+    static let cardBorder = Color(hex: 0xD5D8E0)
+    static let inkRed = Color(hex: 0xE5484D)
+    static let inkBlack = Color(hex: 0x1C1C1E)
+
+    // Accents (强调)
+    static let turnGold = Color(hex: 0xF4C430)        // 当前行动者
+    static let danger = Color(hex: 0xE5484D)          // 弃牌 / 全下
+    static let callBlue = Color(hex: 0x3B82F6)
+    static let raiseGreen = Color(hex: 0x32C76B)
+    static let potGold = Color(hex: 0xF4C430)
+
+    // Radii (圆角)
+    static let cardRadius: CGFloat = 5
+    static let seatRadius: CGFloat = 12
+    static let tableRadius: CGFloat = 24
+}
+
 private struct PokerCardView: View {
     let card: Card
+    var size: CGSize = CGSize(width: 34, height: 48)
+
+    private var ink: Color {
+        card.suit.isRed ? PokerTheme.inkRed : PokerTheme.inkBlack
+    }
+
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 2).fill(Color.white)
+            RoundedRectangle(cornerRadius: PokerTheme.cardRadius, style: .continuous)
+                .fill(PokerTheme.cardFace)
+                .shadow(color: .black.opacity(0.28), radius: 1.5, x: 0, y: 1)
             VStack(spacing: 0) {
-                Text(card.rank.label).font(.system(size: 9, weight: .bold))
-                Text(card.suit.symbol).font(.system(size: 9))
+                HStack(spacing: 0) {
+                    VStack(spacing: -1) {
+                        Text(card.rank.label)
+                            .font(.system(size: size.height * 0.27, weight: .bold, design: .rounded))
+                        Text(card.suit.symbol)
+                            .font(.system(size: size.height * 0.24))
+                    }
+                    Spacer(minLength: 0)
+                }
+                Spacer(minLength: 0)
+                Text(card.suit.symbol)
+                    .font(.system(size: size.height * 0.46, weight: .semibold))
+                Spacer(minLength: 0)
             }
-            .foregroundStyle(card.suit.isRed ? Color.red : Color.black)
+            .padding(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .foregroundStyle(ink)
         }
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.gray.opacity(0.4), lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: PokerTheme.cardRadius, style: .continuous)
+            .stroke(PokerTheme.cardBorder, lineWidth: 0.75))
+        .frame(width: size.width, height: size.height)
+    }
+}
+
+/// Face-down card used for opponents' hole cards before showdown.
+private struct PokerCardBack: View {
+    var size: CGSize = CGSize(width: 28, height: 40)
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: PokerTheme.cardRadius, style: .continuous)
+                .fill(PokerTheme.cardBack)
+                .shadow(color: .black.opacity(0.28), radius: 1.5, x: 0, y: 1)
+            RoundedRectangle(cornerRadius: PokerTheme.cardRadius * 0.6, style: .continuous)
+                .stroke(PokerTheme.cardBackAccent, lineWidth: 1)
+                .padding(3)
+            Text("♣")
+                .font(.system(size: size.height * 0.3, weight: .bold))
+                .foregroundStyle(PokerTheme.cardBackAccent)
+        }
+        .frame(width: size.width, height: size.height)
     }
 }
 
 private struct CommunityView: View {
     let cards: [Card]
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 4) {
             ForEach(0..<5, id: \.self) { i in
                 if i < cards.count {
-                    PokerCardView(card: cards[i]).frame(width: 22, height: 30)
+                    PokerCardView(card: cards[i], size: CGSize(width: 34, height: 48))
                 } else {
-                    RoundedRectangle(cornerRadius: 2)
-                        .stroke(Color.gray.opacity(0.4), lineWidth: 0.5)
-                        .frame(width: 22, height: 30)
+                    RoundedRectangle(cornerRadius: PokerTheme.cardRadius, style: .continuous)
+                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
+                        .frame(width: 34, height: 48)
                 }
             }
         }
@@ -650,13 +734,12 @@ private struct SeatView: View {
                 Spacer(minLength: 0)
                 Text("\(player.chips)").font(.system(size: isHuman ? 11 : 9, weight: .semibold))
             }
-            HStack(spacing: 2) {
+            HStack(spacing: 3) {
                 ForEach(0..<2, id: \.self) { idx in
                     if (reveal || player.isHuman), idx < player.hand.count {
-                        PokerCardView(card: player.hand[idx]).frame(width: cardW, height: cardH)
+                        PokerCardView(card: player.hand[idx], size: CGSize(width: cardW, height: cardH))
                     } else {
-                        RoundedRectangle(cornerRadius: 2).fill(Color.black.opacity(0.55))
-                            .frame(width: cardW, height: cardH)
+                        PokerCardBack(size: CGSize(width: cardW, height: cardH))
                     }
                 }
                 Spacer(minLength: 0)
