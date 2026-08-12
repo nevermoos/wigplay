@@ -1,5 +1,10 @@
 import AppIntents
 import WidgetKit
+import os
+
+/// Module-level logger proving (via the device console) that a widget tap
+/// actually reached the intent pipeline.
+private let tapLogger = Logger(subsystem: "com.wigplay.widget", category: "tap")
 
 /// The single, reusable intent backing every tappable cell.
 ///
@@ -83,6 +88,8 @@ public struct WidgetTapIntent: AppIntent {
               let template = TemplateRegistry.shared.template(for: kind) else {
             return .result()
         }
+
+        tapLogger.info("WidgetTapIntent fire kind=\(kind ?? "?") key=\(key ?? "-") row=\(row?.description ?? "-") col=\(col?.description ?? "-") action=\(action.rawValue)")
 
         let store = AppGroupStore.shared
         var data = template.loadState(store)

@@ -148,8 +148,20 @@ private struct CalculatorBoard: View {
                 [ CalcKey("±", key: "±", .func),CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func),CalcKey("=", key: "=", .equal) ],
             ]
 
-            VStack(spacing: pad) {
-                // Two-line readout: top = full expression (wraps), bottom = result.
+            // 键盘几何：沿用现有变量计算绝对坐标（原点左上，宽 W 高 H）。
+            let keyTop = displayH + 2 * pad
+            let kw = 4 * buttonSize + 3 * gap
+            let startX = pad + (gridAreaW - kw) / 2
+            let cy: (Int) -> CGFloat = { r in
+                keyTop + (buttonSize + gap) * CGFloat(r) + buttonSize / 2
+            }
+
+            ZStack {
+                // 背景（按键绘制在背景之上）。
+                CalculatorTheme.bg
+                    .frame(width: W, height: H)
+
+                // 顶部只读显示屏（非交互），照常渲染、置于键盘之下。
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(state.displayTop)
                         .font(.system(size: exprFont, design: .rounded))
@@ -167,25 +179,22 @@ private struct CalculatorBoard: View {
                         .multilineTextAlignment(.trailing)
                 }
                 .padding(.horizontal, pad)
-                .frame(height: displayH, alignment: .bottom)
+                .frame(width: gridAreaW, height: displayH, alignment: .bottom)
+                .position(x: W / 2, y: pad + displayH / 2)
 
-                // 4 × 5 key grid, centered horizontally.
-                VStack(spacing: gap) {
-                    ForEach(layout.indices, id: \.self) { r in
-                        HStack(spacing: gap) {
-                            ForEach(layout[r]) { k in
-                                CalcButton(key: k, kind: "calculator",
-                                           size: buttonSize, fontSize: fontSize, radius: radius)
-                            }
-                        }
+                // 4 × 5 键盘：关键修复——照搬德州已验证的 .position() 写法，
+                // 让每个按键都落在有效命中区并真正把点击送到意图。
+                ForEach(layout.indices, id: \.self) { r in
+                    ForEach(0..<layout[r].count, id: \.self) { c in
+                        let k = layout[r][c]
+                        CalcButton(key: k, kind: "calculator",
+                                   size: buttonSize, fontSize: fontSize, radius: radius)
+                            .position(x: startX + (buttonSize + gap) * CGFloat(c) + buttonSize / 2,
+                                      y: cy(r))
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .frame(height: gridAreaH)
             }
-            .padding(pad)
-            .frame(width: W, height: H, alignment: .top)
-            .background(CalculatorTheme.bg)
+            .frame(width: W, height: H)
         }
     }
 }

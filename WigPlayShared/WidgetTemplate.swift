@@ -88,21 +88,22 @@ extension WidgetGameTemplate {
                             .stroke(Color.gray.opacity(0.55), lineWidth: 1)
                             .frame(width: side, height: side)
                     }
-                    VStack(spacing: 0) {
-                        ForEach(0..<rows, id: \.self) { r in
-                            HStack(spacing: 0) {
-                                ForEach(0..<cols, id: \.self) { c in
-                                    Button(intent: WidgetTapIntent(kind: kind, row: r, col: c)) {
-                                        cellView(state: state, position: GridPosition(r, c))
-                                            .frame(width: cellW, height: cellH)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
+                    // 关键修复：用 .position() 绝对定位每一个可点格子，照搬德州
+                    // (Poker) 已验证可交互的写法。流布局的 Button 在本 Widget
+                    // 里收不到点击，绝对定位的能收到。
+                    ForEach(0..<rows, id: \.self) { r in
+                        ForEach(0..<cols, id: \.self) { c in
+                            Button(intent: WidgetTapIntent(kind: kind, row: r, col: c)) {
+                                cellView(state: state, position: GridPosition(r, c))
+                                    .frame(width: cellW, height: cellH)
                             }
+                            .buttonStyle(.plain)
+                            .position(x: (CGFloat(c) + 0.5) * cellW,
+                                      y: (CGFloat(r) + 0.5) * cellH)
                         }
                     }
-                    .frame(width: side, height: side)
                 }
+                .frame(width: side, height: side)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
