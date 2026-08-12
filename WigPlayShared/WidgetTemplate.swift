@@ -50,6 +50,9 @@ public protocol WidgetGameTemplate {
     /// Drives a non-cell intent action (e.g. poker fold/check/call/raise/deal,
     /// or a generic control). Defaults to a no-op (`.rejected`).
     func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult
+    /// Drives a calculator keypress (digit / operator / equals / clear …).
+    /// Defaults to a no-op (`.rejected`).
+    func applyCalculatorKey(_ state: inout State, key: String) -> TapResult
     /// Builds the full interactive board for the widget. Templates that need a
     /// bespoke layout (e.g. card games) override this; the default renders the
     /// standard grid + single restart control used by board games.
@@ -64,6 +67,7 @@ extension WidgetGameTemplate {
     public func undo(_ state: inout State) -> TapResult { .rejected }
     public func aiRespond(_ state: inout State) -> TapResult { .rejected }
     public func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult { .rejected }
+    public func applyCalculatorKey(_ state: inout State, key: String) -> TapResult { .rejected }
 
     /// Default board: a maximized tappable `rows × cols` grid with no title and
     /// no extra chrome — only a single "重新开始" (restart) control in the
@@ -152,6 +156,7 @@ public struct AnyWidgetTemplate: Identifiable {
     private let _save: (Data, AppGroupStore) -> Void
     private let _board: (Data) -> AnyView
     private let _applyAction: (inout Data, WidgetAction) -> TapResult
+    private let _calcKey: (inout Data, String) -> TapResult
 
     public init<T: WidgetGameTemplate>(_ base: T) {
         self.kind = base.kind
@@ -208,6 +213,12 @@ public struct AnyWidgetTemplate: Identifiable {
             if let encoded = try? JSONEncoder().encode(state) { data = encoded }
             return result
         }
+        self._calcKey = { data, key in
+            var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
+            let result = base.applyCalculatorKey(&state, key: key)
+            if let encoded = try? JSONEncoder().encode(state) { data = encoded }
+            return result
+        }
     }
 
     public func initialStateData() -> Data { _initial() }
@@ -215,6 +226,7 @@ public struct AnyWidgetTemplate: Identifiable {
     public func undo(_ data: inout Data) -> TapResult { _undo(&data) }
     public func aiRespond(_ data: inout Data) -> TapResult { _aiRespond(&data) }
     public func applyIntentAction(_ data: inout Data, action: WidgetAction) -> TapResult { _applyAction(&data, action) }
+    public func applyCalculatorKey(_ data: inout Data, key: String) -> TapResult { _calcKey(&data, key) }
     public func cellView(_ data: Data, _ position: GridPosition) -> AnyView { _cell(data, position) }
     public func loadState(_ store: AppGroupStore) -> Data { _load(store) }
     public func saveState(_ data: Data, _ store: AppGroupStore) { _save(data, store) }

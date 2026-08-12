@@ -10,7 +10,7 @@
 - **大尺寸交互**：组件采用 `systemLarge`，15×15 五子棋也能舒适地点击落子。
 - **跨进程状态同步**：主 App 与 Widget 扩展通过 **App Groups** 共享棋盘状态，并以 **Darwin 通知** 实时互刷。
 - **Timeline 驱动刷新**：`WidgetTapIntent` 在每次点击后写回状态并调用 `WidgetCenter.reloadTimelines`，实现事件驱动的组件更新。
-- **已落地模板**：五子棋（15×15，含五连胜负判定）、灯光板（演示多模板注册）。
+- **已落地模板**：五子棋（15×15，含五连胜负判定）、德州扑克（1 人 vs 5 AI）、计算器（桌面多行显示，完整保留加减乘除输入过程）。
 
 ## 架构
 
@@ -30,7 +30,8 @@
 │   · TemplateRegistry   按 kind 注册/查找的异构模板表                             │
 │   · WidgetTapIntent   通用点击意图（携带 kind+坐标）                            │
 │   · Models/Gomoku     五子棋状态 + 模板                                          │
-│   · Models/LightBoard 灯光板模板（演示）                                        │
+│   · Models/Poker      德州扑克牌局状态 + 模板                                      │
+│   · Models/Calculator 计算器表达式状态 + 模板                                      │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -62,7 +63,7 @@ WigPlay/
 │   ├── TemplateRegistry.swift
 │   ├── WidgetTapIntent.swift
 │   ├── BuiltinTemplates.swift 注册入口
-│   └── Models/{Gomoku,LightBoard}/
+│   └── Models/{Gomoku,Poker,Calculator}/
 ├── tools/gen_xcodeproj.py   依据目录结构生成 Xcode 工程
 └── WigPlay.xcodeproj/       由脚本生成的工程（仅 project.pbxproj 受版本管理）
 ```
@@ -73,8 +74,8 @@ WigPlay/
 2. 在 **Signing & Capabilities** 中为 `WigPlay` 和 `WigPlayWidget` 选择你的 Development Team。
 3. 两个目标都开启 **App Groups** 能力，勾选 `group.com.wigplay`（须与 `WidgetConstants.appGroupID` 一致）。
 4. 运行 `WigPlay` 到 iPhone 模拟器/真机，打开 App 选择「五子棋」。
-5. 回到桌面，长按进入「编辑」→「添加小组件」→ 选择 **WigPlay** 的 `systemLarge` 组件。
-6. 在桌面组件上点击空格即可落子；胜负会在最后一手高亮显示，App 内可「重置棋局」。
+5. 回到桌面，长按进入「编辑」→「添加小组件」→ 选择 **WigPlay** 的 `systemLarge` 组件；长按已添加的小组件进入「编辑」可切换「五子棋 / 德州扑克 / 计算器」。
+6. 桌面组件交互：五子棋点格落子；德州扑克点按钮下注；计算器点数字与运算符，完整输入（含 + − × ÷）实时显示于组件上方的多行区域，点「=」得出结果。App 内均可重置。
 
 > 注意：组件的点击交互依赖 iOS 17+ 的 `Button(intent:)`。部署目标已设为 iOS 17.0。
 
@@ -111,4 +112,5 @@ TemplateRegistry.shared.register(MyGame())
 | `feat(app)`    | 主 App 宿主界面与路由 |
 | `feat(widget)` | Widget Extension 脚手架并接入注册表 |
 | `feat(gomoku)` | 五子棋桌面小组件（15×15 落子 + 五连胜负判定） |
+| `feat(calculator)` | 计算器桌面小组件（多行显示 + 优先级表达式求值） |
 | `build(config)`| Xcode 工程生成、entitlements、README |

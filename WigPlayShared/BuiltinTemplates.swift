@@ -8,4 +8,5 @@ import Foundation
 public func registerBuiltinTemplates() {
     TemplateRegistry.shared.register(GomokuTemplate())
     TemplateRegistry.shared.register(PokerTemplate())
+    TemplateRegistry.shared.register(CalculatorTemplate())
 }

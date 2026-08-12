@@ -53,6 +53,12 @@ public struct WidgetTapIntent: AppIntent {
     @Parameter(title: "动作", default: .none)
     public var action: WidgetAction
 
+    /// Optional raw key for calculator-style templates (e.g. "7", "+", "=").
+    /// When present, `perform()` routes to `applyCalculatorKey` instead of the
+    /// grid/action switch — so a calculator needs no extra `WidgetAction` cases.
+    @Parameter(title: "按键")
+    public var key: String?
+
     public init() {}
 
     public init(kind: String, row: Int, col: Int, action: WidgetAction = .none) {
@@ -67,6 +73,11 @@ public struct WidgetTapIntent: AppIntent {
         self.action = action
     }
 
+    public init(kind: String, key: String) {
+        self.kind = kind
+        self.key = key
+    }
+
     public func perform() async throws -> some IntentResult {
         guard let kind,
               let template = TemplateRegistry.shared.template(for: kind) else {
@@ -75,6 +86,14 @@ public struct WidgetTapIntent: AppIntent {
 
         let store = AppGroupStore.shared
         var data = template.loadState(store)
+
+        if let key {
+            _ = template.applyCalculatorKey(&data, key: key)
+            template.saveState(data, store)
+            StateSync.postStateChanged()
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)
+            return .result()
+        }
 
         switch action {
         case .undo:
@@ -111,6 +130,7 @@ public struct WidgetTapIntent: AppIntent {
 public enum WidgetGameOption: String, AppEnum {
     case gomoku = "gomoku"
     case poker = "poker"
+    case calculator = "calculator"
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation {
         "小游戏"
@@ -120,6 +140,7 @@ public enum WidgetGameOption: String, AppEnum {
         [
             .gomoku: DisplayRepresentation(title: "五子棋", subtitle: "15×15 落子对弈"),
             .poker: DisplayRepresentation(title: "德州扑克", subtitle: "1 人 vs 5 AI 人机对战"),
+            .calculator: DisplayRepresentation(title: "计算器", subtitle: "完整记录加减乘除输入"),
         ]
     }
 }
