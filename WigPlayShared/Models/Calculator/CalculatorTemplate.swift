@@ -43,6 +43,21 @@ public struct CalculatorTemplate: WidgetGameTemplate {
         return .accepted
     }
 
+    /// Home-screen tap handler. The widget passes the pressed key's grid
+    /// position (row, col) — the same reliable mechanism Gomoku uses — instead
+    /// of a `String?` `key` parameter that `Button(intent:)` does not
+    /// round-trip, which previously made the calculator unresponsive.
+    public func applyCalculatorCell(_ s: inout CalcState, row: Int, col: Int) -> TapResult {
+        s.applyKey(Self.keyAt(row: row, col: col))
+        return .accepted
+    }
+
+    private static func keyAt(row: Int, col: Int) -> String {
+        guard calculatorLayout.indices.contains(row),
+              calculatorLayout[row].indices.contains(col) else { return "" }
+        return calculatorLayout[row][col].key
+    }
+
     public func boardView(stateData: Data) -> AnyView {
         let state = (try? JSONDecoder().decode(CalcState.self, from: stateData)) ?? CalcState()
         tapLogger.info("calc-boardView bytes=\(stateData.count) top='\(state.displayTop)' bottom='\(state.displayBottom)'")
@@ -116,6 +131,20 @@ private struct CalcKey: Identifiable {
 
 // MARK: - Board
 
+// Shared keypad layout. Used both by `CalculatorBoard` (rendering) and by the
+// intent tap handler (`applyCalculatorCell`) so a tap's (row, col) maps to the
+// exact same key the user sees on screen. The calculator routes home-screen
+// taps through (row, col) — the same reliable mechanism Gomoku uses — instead
+// of a `String?` `key` parameter that WidgetKit's `Button(intent:)` does not
+// round-trip, which previously left the calculator completely unresponsive.
+fileprivate let calculatorLayout: [[CalcKey]] = [
+    [ CalcKey("AC", key: "C", .func), CalcKey("⌫", key: "⌫", .func), CalcKey("%", key: "%", .func), CalcKey("÷", key: "÷", .op) ],
+    [ CalcKey("7", key: "7"),       CalcKey("8", key: "8"),       CalcKey("9", key: "9"),       CalcKey("×", key: "×", .op) ],
+    [ CalcKey("4", key: "4"),       CalcKey("5", key: "5"),       CalcKey("6", key: "6"),       CalcKey("−", key: "−", .op) ],
+    [ CalcKey("1", key: "1"),       CalcKey("2", key: "2"),       CalcKey("3", key: "3"),       CalcKey("+", key: "+", .op) ],
+    [ CalcKey("±", key: "±", .func),CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func),CalcKey("=", key: "=", .equal) ],
+]
+
 private struct CalculatorBoard: View {
     let state: CalcState
 
@@ -142,13 +171,7 @@ private struct CalculatorBoard: View {
             let resultFont = buttonSize * 0.62
             let radius = buttonSize * CalculatorTheme.keyRadiusF
 
-            let layout: [[CalcKey]] = [
-                [ CalcKey("AC", key: "C", .func), CalcKey("⌫", key: "⌫", .func), CalcKey("%", key: "%", .func), CalcKey("÷", key: "÷", .op) ],
-                [ CalcKey("7", key: "7"),       CalcKey("8", key: "8"),       CalcKey("9", key: "9"),       CalcKey("×", key: "×", .op) ],
-                [ CalcKey("4", key: "4"),       CalcKey("5", key: "5"),       CalcKey("6", key: "6"),       CalcKey("−", key: "−", .op) ],
-                [ CalcKey("1", key: "1"),       CalcKey("2", key: "2"),       CalcKey("3", key: "3"),       CalcKey("+", key: "+", .op) ],
-                [ CalcKey("±", key: "±", .func),CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func),CalcKey("=", key: "=", .equal) ],
-            ]
+            let layout = calculatorLayout
 
             // 键盘几何：沿用现有变量计算绝对坐标（原点左上，宽 W 高 H）。
             let keyTop = displayH + 2 * pad
@@ -168,7 +191,7 @@ private struct CalculatorBoard: View {
                 ForEach(layout.indices, id: \.self) { r in
                     ForEach(0..<layout[r].count, id: \.self) { c in
                         let k = layout[r][c]
-                        Button(intent: WidgetTapIntent(kind: "calculator", key: k.key)) {
+                        Button(intent: WidgetTapIntent(kind: "calculator", row: r, col: c)) {
                             Text(k.label)
                                 .font(.system(size: fontSize, weight: .medium, design: .rounded))
                                 .foregroundStyle(k.style.fg)

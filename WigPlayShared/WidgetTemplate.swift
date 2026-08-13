@@ -53,6 +53,14 @@ public protocol WidgetGameTemplate {
     /// Drives a calculator keypress (digit / operator / equals / clear …).
     /// Defaults to a no-op (`.rejected`).
     func applyCalculatorKey(_ state: inout State, key: String) -> TapResult
+
+    /// Drives a calculator keypress identified by its grid position (row, col).
+    /// The calculator template routes home-screen taps through the reliable
+    /// `row`/`col` intent parameters (the same mechanism Gomoku uses) so it does
+    /// not depend on a `String?` `key` parameter, which WidgetKit's
+    /// `Button(intent:)` does not reliably round-trip — leaving the calculator
+    /// unresponsive. Defaults to a no-op (`.rejected`).
+    func applyCalculatorCell(_ state: inout State, row: Int, col: Int) -> TapResult
     /// Builds the full interactive board for the widget. Templates that need a
     /// bespoke layout (e.g. card games) override this; the default renders the
     /// standard grid + single restart control used by board games.
@@ -68,6 +76,8 @@ extension WidgetGameTemplate {
     public func aiRespond(_ state: inout State) -> TapResult { .rejected }
     public func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult { .rejected }
     public func applyCalculatorKey(_ state: inout State, key: String) -> TapResult { .rejected }
+
+    public func applyCalculatorCell(_ state: inout State, row: Int, col: Int) -> TapResult { .rejected }
 
     /// Default board: a maximized tappable `rows × cols` grid with no title and
     /// no extra chrome — only a single "重新开始" (restart) control in the
@@ -156,6 +166,7 @@ public struct AnyWidgetTemplate: Identifiable {
     private let _board: (Data) -> AnyView
     private let _applyAction: (inout Data, WidgetAction) -> TapResult
     private let _calcKey: (inout Data, String) -> TapResult
+    private let _calcCell: (inout Data, Int, Int) -> TapResult
 
     public init<T: WidgetGameTemplate>(_ base: T) {
         self.kind = base.kind
@@ -218,6 +229,13 @@ public struct AnyWidgetTemplate: Identifiable {
             if let encoded = try? JSONEncoder().encode(state) { data = encoded }
             return result
         }
+
+        self._calcCell = { data, row, col in
+            var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
+            let result = base.applyCalculatorCell(&state, row: row, col: col)
+            if let encoded = try? JSONEncoder().encode(state) { data = encoded }
+            return result
+        }
     }
 
     public func initialStateData() -> Data { _initial() }
@@ -226,6 +244,8 @@ public struct AnyWidgetTemplate: Identifiable {
     public func aiRespond(_ data: inout Data) -> TapResult { _aiRespond(&data) }
     public func applyIntentAction(_ data: inout Data, action: WidgetAction) -> TapResult { _applyAction(&data, action) }
     public func applyCalculatorKey(_ data: inout Data, key: String) -> TapResult { _calcKey(&data, key) }
+
+    public func applyCalculatorCell(_ data: inout Data, row: Int, col: Int) -> TapResult { _calcCell(&data, row, col) }
     public func cellView(_ data: Data, _ position: GridPosition) -> AnyView { _cell(data, position) }
     public func loadState(_ store: AppGroupStore) -> Data { _load(store) }
     public func saveState(_ data: Data, _ store: AppGroupStore) { _save(data, store) }

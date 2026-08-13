@@ -105,6 +105,22 @@ public struct WidgetTapIntent: AppIntent {
             return .result()
         }
 
+        // Calculator taps are routed through the reliable `row`/`col` intent
+        // parameters (the same mechanism Gomoku uses). This avoids relying on a
+        // `String?` `key` parameter, which WidgetKit's `Button(intent:)` does
+        // not reliably round-trip — causing every calculator key to appear
+        // unresponsive.
+        if kind == "calculator", let row, let col {
+            _ = template.applyCalculatorCell(&data, row: row, col: col)
+            if let st = try? JSONDecoder().decode(CalcState.self, from: data) {
+                tapLogger.info("calc-cell row=\(row) col=\(col) top='\(st.displayTop)' bottom='\(st.displayBottom)'")
+            }
+            template.saveState(data, store)
+            StateSync.postStateChanged()
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)
+            return .result()
+        }
+
         switch action {
         case .undo:
             _ = template.undo(&data)
