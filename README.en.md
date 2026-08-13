@@ -1,36 +1,25 @@
-# wigplay
+# WigPlay
 
-#### Description
-这是一个iOS APP，它的功能是创建可以玩小游戏的iPhone桌面小组件
+> Bring mini-games onto the iPhone home-screen widget: play Gomoku, Texas Hold'em, and a calculator right on the desktop.
 
-#### Software Architecture
-Software architecture description
+WigPlay is an iOS app built with **WidgetKit + App Intents + SwiftUI**. Game state is persisted and shared between the widget and the main app via an App Group.
 
-#### Installation
+## Documentation
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+| Doc | Perspective |
+| --- | --- |
+| [产品文档.md](产品文档.md) | Product (definitions, users, features, journey, roadmap) |
+| [工作文档.md](工作文档.md) | Engineering (architecture, data flow, protocol, build, pitfalls) |
+| [README.md](README.md) | Quick start (Chinese) |
 
-#### Instructions
+## Built-in games
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- **Gomoku (`gomoku`)** — 15×15 vs AI, with undo / reset.
+- **Texas Hold'em (`poker`)** — 1 human vs 5 AI; fold / check / call / raise / all-in / deal.
+- **Calculator (`calculator`)** — four-operation expression calculator with two-line display.
 
-#### Contribution
+## Quick start
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+Open `WigPlay.xcodeproj`, run the `WigPlay` scheme, then add the **WigPlay** widget from the home-screen edit mode and pick a game.
 
-
-#### Gitee Feature
-
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+> ⚠️ Do not modify or regenerate `project.pbxproj` (it carries the real-device signing). See [工作文档.md](工作文档.md) §9.
