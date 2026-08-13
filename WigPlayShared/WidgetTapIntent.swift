@@ -4,7 +4,7 @@ import os
 
 /// Module-level logger proving (via the device console) that a widget tap
 /// actually reached the intent pipeline.
-private let tapLogger = Logger(subsystem: "com.wigplay.widget", category: "tap")
+let tapLogger = Logger(subsystem: "com.wigplay.widget", category: "tap")
 
 /// The single, reusable intent backing every tappable cell.
 ///
@@ -96,6 +96,9 @@ public struct WidgetTapIntent: AppIntent {
 
         if let key {
             _ = template.applyCalculatorKey(&data, key: key)
+            if let st = try? JSONDecoder().decode(CalcState.self, from: data) {
+                tapLogger.info("calc-applied key=\(key) top='\(st.displayTop)' bottom='\(st.displayBottom)'")
+            }
             template.saveState(data, store)
             StateSync.postStateChanged()
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)

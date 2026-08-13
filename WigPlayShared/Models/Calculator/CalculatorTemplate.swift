@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import os
 
 /// Desktop calculator widget template.
 ///
@@ -44,6 +45,7 @@ public struct CalculatorTemplate: WidgetGameTemplate {
 
     public func boardView(stateData: Data) -> AnyView {
         let state = (try? JSONDecoder().decode(CalcState.self, from: stateData)) ?? CalcState()
+        tapLogger.info("calc-boardView bytes=\(stateData.count) top='\(state.displayTop)' bottom='\(state.displayBottom)'")
         return AnyView(CalculatorBoard(state: state))
     }
 }
@@ -161,30 +163,8 @@ private struct CalculatorBoard: View {
                 CalculatorTheme.bg
                     .frame(width: W, height: H)
 
-                // 顶部只读显示屏（非交互），照常渲染、置于键盘之下。
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(state.displayTop)
-                        .font(.system(size: exprFont, design: .rounded))
-                        .foregroundStyle(CalculatorTheme.exprColor)
-                        .lineLimit(nil)
-                        .minimumScaleFactor(0.4)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .multilineTextAlignment(.trailing)
-                    Text(state.displayBottom)
-                        .font(.system(size: resultFont, weight: .semibold, design: .rounded))
-                        .foregroundStyle(state.error != nil ? CalculatorTheme.errorColor : CalculatorTheme.resultColor)
-                        .minimumScaleFactor(0.45)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .multilineTextAlignment(.trailing)
-                }
-                .padding(.horizontal, pad)
-                .frame(width: gridAreaW, height: displayH, alignment: .bottom)
-                .position(x: W / 2, y: pad + displayH / 2)
-
-                // 4 × 5 键盘：照搬五子棋/德州已验证可交互的写法——
-                // 直接把 Button(intent:) 内联进 ForEach，显式 .frame 保证命中区非零，
-                // 用 .position() 绝对定位到有效命中区，确保点击真正送到意图。
+                // 4×5 键盘：照搬五子棋/德州已验证可交互的写法（内联 Button + .position()），
+                // 此处与原代码完全一致，请勿改动。
                 ForEach(layout.indices, id: \.self) { r in
                     ForEach(0..<layout[r].count, id: \.self) { c in
                         let k = layout[r][c]
@@ -208,6 +188,28 @@ private struct CalculatorBoard: View {
                                   y: cy(r))
                     }
                 }
+
+                // 顶部显示屏：改用自然布局（不依赖 .position()），保证稳定可见，
+                // 不再可能像之前那样因绝对定位/裁剪而整块不显示。
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(state.displayTop)
+                        .font(.system(size: exprFont, design: .rounded))
+                        .foregroundStyle(CalculatorTheme.exprColor)
+                        .lineLimit(nil)
+                        .minimumScaleFactor(0.4)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .multilineTextAlignment(.trailing)
+                    Text(state.displayBottom)
+                        .font(.system(size: resultFont, weight: .semibold, design: .rounded))
+                        .foregroundStyle(state.error != nil ? CalculatorTheme.errorColor : CalculatorTheme.resultColor)
+                        .minimumScaleFactor(0.45)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .multilineTextAlignment(.trailing)
+                }
+                .padding(.horizontal, pad)
+                .frame(width: gridAreaW, height: displayH, alignment: .bottom)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .frame(width: W, height: H)
         }
