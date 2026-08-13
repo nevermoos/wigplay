@@ -55,7 +55,7 @@ public struct WidgetTapIntent: AppIntent {
     @Parameter(title: "列")
     public var col: Int?
 
-    @Parameter(title: "动作", default: .none)
+    @Parameter(title: "动作", default: WidgetAction.none)
     public var action: WidgetAction
 
     /// Optional raw key for calculator-style templates (e.g. "7", "+", "=").
@@ -66,7 +66,7 @@ public struct WidgetTapIntent: AppIntent {
 
     public init() {}
 
-    public init(kind: String, row: Int, col: Int, action: WidgetAction = .none) {
+    public init(kind: String, row: Int, col: Int, action: WidgetAction = WidgetAction.none) {
         self.kind = kind
         self.row = row
         self.col = col
