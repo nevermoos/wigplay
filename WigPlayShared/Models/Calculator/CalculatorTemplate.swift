@@ -158,7 +158,7 @@ private struct CalculatorBoard: View {
                 keyTop + (buttonSize + gap) * CGFloat(r) + buttonSize / 2
             }
 
-            ZStack {
+            ZStack(alignment: .top) {
                 // 背景（按键绘制在背景之上）。
                 CalculatorTheme.bg
                     .frame(width: W, height: H)
@@ -209,7 +209,6 @@ private struct CalculatorBoard: View {
                 }
                 .padding(.horizontal, pad)
                 .frame(width: gridAreaW, height: displayH, alignment: .bottom)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .frame(width: W, height: H)
         }
