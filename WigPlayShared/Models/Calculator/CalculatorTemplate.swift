@@ -182,47 +182,35 @@ private struct CalculatorBoard: View {
                 .frame(width: gridAreaW, height: displayH, alignment: .bottom)
                 .position(x: W / 2, y: pad + displayH / 2)
 
-                // 4 × 5 键盘：关键修复——照搬德州已验证的 .position() 写法，
-                // 让每个按键都落在有效命中区并真正把点击送到意图。
+                // 4 × 5 键盘：照搬五子棋/德州已验证可交互的写法——
+                // 直接把 Button(intent:) 内联进 ForEach，显式 .frame 保证命中区非零，
+                // 用 .position() 绝对定位到有效命中区，确保点击真正送到意图。
                 ForEach(layout.indices, id: \.self) { r in
                     ForEach(0..<layout[r].count, id: \.self) { c in
                         let k = layout[r][c]
-                        CalcButton(key: k, kind: "calculator",
-                                   size: buttonSize, fontSize: fontSize, radius: radius)
-                            .position(x: startX + (buttonSize + gap) * CGFloat(c) + buttonSize / 2,
-                                      y: cy(r))
+                        Button(intent: WidgetTapIntent(kind: "calculator", key: k.key)) {
+                            Text(k.label)
+                                .font(.system(size: fontSize, weight: .medium, design: .rounded))
+                                .foregroundStyle(k.style.fg)
+                                .frame(width: buttonSize, height: buttonSize)
+                                .background(
+                                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                        .fill(k.style.bg)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                                .stroke(CalculatorTheme.digitBorder, lineWidth: k.style.borderWidth)
+                                        )
+                                        .shadow(color: .black.opacity(CalculatorTheme.keyShadowOpacity), radius: 2.5, x: 0, y: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .position(x: startX + (buttonSize + gap) * CGFloat(c) + buttonSize / 2,
+                                  y: cy(r))
                     }
                 }
             }
             .frame(width: W, height: H)
         }
-    }
-}
-
-private struct CalcButton: View {
-    let key: CalcKey
-    let kind: String
-    let size: CGFloat
-    let fontSize: CGFloat
-    let radius: CGFloat
-
-    var body: some View {
-        Button(intent: WidgetTapIntent(kind: kind, key: key.key)) {
-            Text(key.label)
-                .font(.system(size: fontSize, weight: .medium, design: .rounded))
-                .foregroundStyle(key.style.fg)
-                .frame(width: size, height: size)
-                .background(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(key.style.bg)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                                .stroke(CalculatorTheme.digitBorder, lineWidth: key.style.borderWidth)
-                        )
-                        .shadow(color: .black.opacity(CalculatorTheme.keyShadowOpacity), radius: 2.5, x: 0, y: 1)
-                )
-        }
-        .buttonStyle(.plain)
     }
 }
 

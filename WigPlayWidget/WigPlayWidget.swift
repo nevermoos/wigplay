@@ -62,7 +62,7 @@ struct WigPlayWidget: Widget {
         }
         .configurationDisplayName("WigPlay 互动棋盘")
         .description("在桌面运行小游戏：五子棋等")
-        .supportedFamilies([.systemLarge])
+        .supportedFamilies([.systemLarge, .systemMedium])
     }
 }
 
