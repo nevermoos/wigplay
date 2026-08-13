@@ -108,7 +108,7 @@ public struct PokerTemplate: WidgetGameTemplate {
                 let c5 = CGPoint(x: cx + dx, y: cy + dy)        // 紫（右下）
 
                 ZStack {
-                    FlatTheme.bgGray
+                    FlatTheme.widgetFelt
 
                     // 桌面（椭圆毛毡 + 描边）。
                     Ellipse()
@@ -125,14 +125,22 @@ public struct PokerTemplate: WidgetGameTemplate {
                                   cardSize: CGSize(width: commCardW, height: commCardH))
                         .position(x: cx, y: cy - commCardH * 0.10)
 
-                    // 底池（桌心偏下）。
+                    // 底池（桌心偏下）：暗药丸 + 金色圆点 + 琥珀数字。
                     if game.pot > 0 {
-                        Text("💰 \(game.pot)")
-                            .font(.system(size: potFont, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 9).padding(.vertical, 2.5)
-                            .background(Capsule().fill(Color.black.opacity(0.30)))
-                            .position(x: cx, y: cy + commCardH * 0.85)
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(FlatTheme.activeRing)
+                                .frame(width: potFont * 0.34, height: potFont * 0.34)
+                            Text("底池 \(game.pot)")
+                                .font(.system(size: potFont, weight: .bold, design: .rounded))
+                                .foregroundStyle(FlatTheme.raiseAmber)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .padding(.horizontal, 9).padding(.vertical, 3.5)
+                        .background(Capsule().fill(Color.black.opacity(0.45)))
+                        .overlay(Capsule().stroke(FlatTheme.activeRing.opacity(0.35), lineWidth: 0.8))
+                        .position(x: cx, y: cy + commCardH * 0.95)
                     }
 
                     // 座位（reveal 仅摊牌时翻开 AI 底牌）。
@@ -247,19 +255,20 @@ private struct ControlBar: View {
                 let btnW = (canvasW - 2 * pad - 3 * spacing) / 4
                 let btnH = controlH * 0.62
                 HStack(spacing: spacing) {
-                    actionButton(label: "弃牌", color: .white, textColor: Color(hex: 0x333333),
-                                 border: Color(hex: 0xDDDDDD), action: .fold,
+                    actionButton(label: "弃牌", color: FlatTheme.dangerRed, textColor: .white,
+                                 border: FlatTheme.dangerRed, action: .fold,
                                  btnW: btnW, btnH: btnH, btnFont: btnFont)
                     actionButton(label: toCall > 0 ? "跟注 \(toCall)" : "过牌",
-                                 color: .white, textColor: Color(hex: 0x333333),
-                                 border: Color(hex: 0xDDDDDD),
+                                 color: toCall > 0 ? FlatTheme.callBlue : FlatTheme.actionGreen,
+                                 textColor: .white,
+                                 border: toCall > 0 ? FlatTheme.callBlue : FlatTheme.actionGreen,
                                  action: toCall > 0 ? .call : .check,
                                  btnW: btnW, btnH: btnH, btnFont: btnFont)
-                    actionButton(label: "加注", color: .white, textColor: Color(hex: 0x333333),
-                                 border: Color(hex: 0xDDDDDD), action: .raise,
+                    actionButton(label: "加注", color: FlatTheme.raiseAmber, textColor: .white,
+                                 border: FlatTheme.raiseAmber, action: .raise,
                                  btnW: btnW, btnH: btnH, btnFont: btnFont)
-                    actionButton(label: "全押", color: Color(hex: 0xE5484D), textColor: .white,
-                                 border: Color(hex: 0xE5484D), action: .allIn,
+                    actionButton(label: "全押", color: FlatTheme.dangerRed, textColor: .white,
+                                 border: FlatTheme.dangerRed, action: .allIn,
                                  btnW: btnW, btnH: btnH, btnFont: btnFont)
                 }
                 .position(x: canvasW / 2, y: cyBar)
@@ -415,23 +424,32 @@ fileprivate extension Color {
     }
 }
 
+/// 设计令牌对齐 Figma 设计稿（iOS-Poker-Game-Widget）。
+/// 深色牌桌底 + 行动者金环 + 四色操作按钮胶囊。
 private enum FlatTheme {
-    static let feltGreen = Color(hex: 0x6DEEB6)
-    static let feltBorder = Color(hex: 0x4AD392)
-    static let bgGray = Color(hex: 0xF2F3F5)
+    // 牌桌：整张画布深绿毡 + 桌面椭圆稍亮 + 内圈高光
+    static let widgetFelt    = Color(hex: 0x0F3F1E)
+    static let feltGreen     = Color(hex: 0x1A5526)
+    static let feltBorder    = Color(hex: 0x2C613C)
+    static let feltHighlight = Color(hex: 0x2C6B45)
 
-    static let cardFace = Color(hex: 0xFFFFFF)
-    static let cardBorder = Color(hex: 0xDDDDDD)
-    static let inkRed = Color(hex: 0xE5484D)
-    static let inkBlack = Color(hex: 0x1C1C1E)
-    static let cardBackFill = Color(hex: 0x2C3E50)
-    static let cardBackLine = Color(hex: 0x4A6278)
+    // 牌面
+    static let cardFace      = Color(hex: 0xFFFFFF)
+    static let cardBorder    = Color(hex: 0xE2E8F0)
+    static let inkRed        = Color(hex: 0xD32F2F)
+    static let inkBlack      = Color(hex: 0x1C1C1E)
+    static let cardBackFill  = Color(hex: 0x52659C)
+    static let cardBackLine  = Color(hex: 0x6B7FA8)
 
-    static let activeRing = Color(hex: 0xF4C430)
+    // 状态 / 行动者
+    static let activeRing    = Color(hex: 0xF2C943)   // 当前行动者金环（设计稿精确值）
 
-    static let btnText = Color(hex: 0x333333)
-    static let dangerRed = Color(hex: 0xE5484D)
-    static let actionGreen = Color(hex: 0x32C76B)
+    // 操作按钮（Figma 设计稿：四色胶囊）
+    static let btnText       = Color(hex: 0xFFFFFF)
+    static let dangerRed     = Color(hex: 0xBA2724)   // 弃牌 / 全押
+    static let actionGreen   = Color(hex: 0x2BB673)   // 过牌
+    static let callBlue      = Color(hex: 0x1A66BF)   // 跟注
+    static let raiseAmber    = Color(hex: 0xCC9109)   // 加注 / 底池强调色
 
     static let cardR: CGFloat = 6
     static let seatR: CGFloat = 12
