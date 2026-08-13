@@ -10,16 +10,18 @@ import os
 /// (`0x14B8A6`) and a green "=" action (`0x32C76B`) — the exact palette Poker
 /// uses. Typography is `.rounded`, matching the rest of the app.
 ///
-/// The two-line readout keeps the *entire* typed expression — every
-/// `+ − × ÷` included — on the top line (wrapping as it grows) while the large
-/// bottom line shows the active operand or the result.
+/// A **three-line** readout shows the scrollable history (each past
+/// `"expr = result"`) plus the live expression / result on the bottom line. The
+/// `▲` / `▼` keys page that tape up and down. The keypad is a scientific
+/// layout: digits, the four operators, parentheses, and the unary functions
+/// `√` (sqrt), `x²` (square) and `1/x` (reciprocal).
 public struct CalculatorTemplate: WidgetGameTemplate {
     public typealias State = CalcState
     public typealias CellView = EmptyView
 
     public let kind = "calculator"
     public let displayName = "计算器"
-    public let description = "桌面多行显示计算器：完整保留加减乘除输入过程。"
+    public let description = "科学计算器：支持括号与 √ 平方 1/x 等函数，顶部三行显示历史，可用 ▲▼ 滚屏。"
     public let rows = 1
     public let cols = 1
     public let accentColor: Color
@@ -86,18 +88,22 @@ private struct CalculatorTheme {
     static let equalBg     = Color(hex: 0x32C76B)
     static let equalFg     = Color.white
 
+    static let scrollBg    = Color(hex: 0xD2D6DB)
+    static let scrollFg    = Color(hex: 0x333333)
+
     static let keyRadiusF: CGFloat = 0.22
     static let keyShadowOpacity: CGFloat = 0.05
 }
 
 private enum CalcButtonStyle {
-    case digit, `func`, op, equal
+    case digit, `func`, op, equal, scroll
     var bg: Color {
         switch self {
         case .digit: return CalculatorTheme.digitBg
         case .func:  return CalculatorTheme.funcBg
         case .op:    return CalculatorTheme.opBg
         case .equal: return CalculatorTheme.equalBg
+        case .scroll:return CalculatorTheme.scrollBg
         }
     }
     var fg: Color {
@@ -106,6 +112,7 @@ private enum CalcButtonStyle {
         case .func:  return CalculatorTheme.funcFg
         case .op:    return CalculatorTheme.opFg
         case .equal: return CalculatorTheme.equalFg
+        case .scroll:return CalculatorTheme.scrollFg
         }
     }
     /// Only digit keys get a hairline border (matches Poker's bordered cards).
@@ -137,12 +144,24 @@ private struct CalcKey: Identifiable {
 // taps through (row, col) — the same reliable mechanism Gomoku uses — instead
 // of a `String?` `key` parameter that WidgetKit's `Button(intent:)` does not
 // round-trip, which previously left the calculator completely unresponsive.
+//
+// 7 rows × 4 columns:
+//   AC  ⌫  (  )
+//   x²  √  1/x  %
+//   7  8  9  ÷
+//   4  5  6  ×
+//   1  2  3  −
+//   ±  0  .  +
+//   ▲  =  ▼  CE
+// The `▲` / `▼` keys scroll the three-line history tape (see CalcState).
 fileprivate let calculatorLayout: [[CalcKey]] = [
-    [ CalcKey("AC", key: "C", .func), CalcKey("⌫", key: "⌫", .func), CalcKey("%", key: "%", .func), CalcKey("÷", key: "÷", .op) ],
-    [ CalcKey("7", key: "7"),       CalcKey("8", key: "8"),       CalcKey("9", key: "9"),       CalcKey("×", key: "×", .op) ],
-    [ CalcKey("4", key: "4"),       CalcKey("5", key: "5"),       CalcKey("6", key: "6"),       CalcKey("−", key: "−", .op) ],
-    [ CalcKey("1", key: "1"),       CalcKey("2", key: "2"),       CalcKey("3", key: "3"),       CalcKey("+", key: "+", .op) ],
-    [ CalcKey("±", key: "±", .func),CalcKey("0", key: "0"),       CalcKey(".", key: ".", .func),CalcKey("=", key: "=", .equal) ],
+    [ CalcKey("AC", key: "C", .func),   CalcKey("⌫", key: "⌫", .func), CalcKey("(", key: "(", .func),   CalcKey(")", key: ")", .func) ],
+    [ CalcKey("x²", key: "x²", .func),  CalcKey("√", key: "√", .func),  CalcKey("1/x", key: "1/x", .func), CalcKey("%", key: "%", .func) ],
+    [ CalcKey("7", key: "7"),           CalcKey("8", key: "8"),         CalcKey("9", key: "9"),            CalcKey("÷", key: "÷", .op) ],
+    [ CalcKey("4", key: "4"),           CalcKey("5", key: "5"),         CalcKey("6", key: "6"),            CalcKey("×", key: "×", .op) ],
+    [ CalcKey("1", key: "1"),           CalcKey("2", key: "2"),         CalcKey("3", key: "3"),            CalcKey("−", key: "−", .op) ],
+    [ CalcKey("±", key: "±", .func),    CalcKey("0", key: "0"),         CalcKey(".", key: ".", .func),     CalcKey("+", key: "+", .op) ],
+    [ CalcKey("▲", key: "▲", .scroll),  CalcKey("=", key: "=", .equal), CalcKey("▼", key: "▼", .scroll),   CalcKey("CE", key: "CE", .func) ],
 ]
 
 private struct CalculatorBoard: View {
@@ -154,40 +173,41 @@ private struct CalculatorBoard: View {
             let H = geo.size.height
 
             // Compact padding / gap so the whole keypad fits the widget bounds.
-            let pad: CGFloat = 7
-            let gap: CGFloat = 5
-            let displayH = H * 0.18
+            let pad: CGFloat = 6
+            let gap: CGFloat = 4
+            let displayH = H * 0.26
             let gridAreaH = H - displayH - pad * 3
             let gridAreaW = W - pad * 2
 
-            // Size keys by the *tighter* of the two constraints — 4 columns
-            // across the width, 5 rows down the height — so the 4×5 grid can
-            // never overflow or truncate inside the small widget boundary.
-            let bw = (gridAreaW - gap * 3) / 4
-            let bh = (gridAreaH - gap * 4) / 5
-            let buttonSize = min(bw, bh)
-            let fontSize = buttonSize * 0.38
-            let exprFont = buttonSize * 0.30
-            let resultFont = buttonSize * 0.62
-            let radius = buttonSize * CalculatorTheme.keyRadiusF
+            // Size keys by the *tighter* of the two constraints, derived from the
+            // actual layout (7 rows × 4 cols) so the grid can never overflow or
+            // truncate inside the small widget boundary — regardless of size.
+            let cols = calculatorLayout[0].count
+            let rows = calculatorLayout.count
+            let bw = (gridAreaW - gap * CGFloat(cols - 1)) / CGFloat(cols)
+            let bh = (gridAreaH - gap * CGFloat(rows - 1)) / CGFloat(rows)
+            let keySize = min(bw, bh)
+            let fontSize = keySize * 0.42
+            // Readout fonts are based on the overall height so the three-line
+            // display stays legible even in a tight medium widget.
+            let exprFont = max(H * 0.072, 9)
+            let resultFont = max(H * 0.125, 14)
+            let radius = keySize * CalculatorTheme.keyRadiusF
 
             let layout = calculatorLayout
-
-            // 键盘几何：沿用现有变量计算绝对坐标（原点左上，宽 W 高 H）。
+            let cellW = bw + gap
+            let cellH = bh + gap
             let keyTop = displayH + 2 * pad
-            let kw = 4 * buttonSize + 3 * gap
-            let startX = pad + (gridAreaW - kw) / 2
-            let cy: (Int) -> CGFloat = { r in
-                keyTop + (buttonSize + gap) * CGFloat(r) + buttonSize / 2
-            }
+            let startX = pad + bw / 2
+            let startY = keyTop + bh / 2
 
             ZStack(alignment: .top) {
-                // 背景（按键绘制在背景之上）。
+                // Background (keys drawn on top of it).
                 CalculatorTheme.bg
                     .frame(width: W, height: H)
 
-                // 4×5 键盘：照搬五子棋/德州已验证可交互的写法（内联 Button + .position()），
-                // 此处与原代码完全一致，请勿改动。
+                // 4×7 keypad: same inline `Button` + `.position()` approach that
+                // Gomoku / Poker already proved interactive on the home screen.
                 ForEach(layout.indices, id: \.self) { r in
                     ForEach(0..<layout[r].count, id: \.self) { c in
                         let k = layout[r][c]
@@ -195,7 +215,9 @@ private struct CalculatorBoard: View {
                             Text(k.label)
                                 .font(.system(size: fontSize, weight: .medium, design: .rounded))
                                 .foregroundStyle(k.style.fg)
-                                .frame(width: buttonSize, height: buttonSize)
+                                .minimumScaleFactor(0.5)
+                                .lineLimit(1)
+                                .frame(width: bw, height: bh)
                                 .background(
                                     RoundedRectangle(cornerRadius: radius, style: .continuous)
                                         .fill(k.style.bg)
@@ -207,28 +229,42 @@ private struct CalculatorBoard: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .position(x: startX + (buttonSize + gap) * CGFloat(c) + buttonSize / 2,
-                                  y: cy(r))
+                        .position(x: startX + cellW * CGFloat(c),
+                                  y: startY + cellH * CGFloat(r))
                     }
                 }
 
-                // 顶部显示屏：改用自然布局（不依赖 .position()），保证稳定可见，
-                // 不再可能像之前那样因绝对定位/裁剪而整块不显示。
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(state.displayTop)
-                        .font(.system(size: exprFont, design: .rounded))
-                        .foregroundStyle(CalculatorTheme.exprColor)
-                        .lineLimit(nil)
-                        .minimumScaleFactor(0.4)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .multilineTextAlignment(.trailing)
-                    Text(state.displayBottom)
-                        .font(.system(size: resultFont, weight: .semibold, design: .rounded))
-                        .foregroundStyle(state.error != nil ? CalculatorTheme.errorColor : CalculatorTheme.resultColor)
-                        .minimumScaleFactor(0.45)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .multilineTextAlignment(.trailing)
+                // Three-line readout: the scrollable history tape (oldest on top,
+                // newest on the bottom line) plus the live expression / result.
+                // The `▲` / `▼` keys page this tape via CalcState.scroll.
+                let lines = state.visibleLines()
+                VStack(alignment: .trailing, spacing: 3) {
+                    if lines.isEmpty {
+                        Text("0")
+                            .font(.system(size: resultFont, weight: .semibold, design: .rounded))
+                            .foregroundStyle(CalculatorTheme.resultColor)
+                            .minimumScaleFactor(0.45)
+                            .lineLimit(1)
+                    } else {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { idx, line in
+                            let isLast = idx == lines.count - 1
+                            Text(line)
+                                .font(.system(
+                                    size: isLast ? resultFont : exprFont,
+                                    weight: isLast ? .semibold : .regular,
+                                    design: .rounded
+                                ))
+                                .foregroundStyle(
+                                    isLast && state.error != nil
+                                        ? CalculatorTheme.errorColor
+                                        : (isLast ? CalculatorTheme.resultColor : CalculatorTheme.exprColor)
+                                )
+                                .lineLimit(isLast ? 1 : 3)
+                                .minimumScaleFactor(0.4)
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
                 }
                 .padding(.horizontal, pad)
                 .frame(width: gridAreaW, height: displayH, alignment: .bottom)
