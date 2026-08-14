@@ -125,23 +125,53 @@ public struct PokerTemplate: WidgetGameTemplate {
                                   cardSize: CGSize(width: commCardW, height: commCardH))
                         .position(x: cx, y: cy - commCardH * 0.10)
 
-                    // 底池（桌心偏下）：暗药丸 + 金色圆点 + 琥珀数字。
-                    if game.pot > 0 {
-                        HStack(spacing: 5) {
-                            Circle()
-                                .fill(FlatTheme.activeRing)
-                                .frame(width: potFont * 0.34, height: potFont * 0.34)
-                            Text("底池 \(game.pot)")
-                                .font(.system(size: potFont, weight: .bold, design: .rounded))
-                                .foregroundStyle(FlatTheme.raiseAmber)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                    // 阶段徽标 + 底池（桌心偏下）。
+                    let stageText: String = {
+                        switch game.stage {
+                        case .preflop:  return "翻牌前"
+                        case .flop:     return "翻牌 FLOP"
+                        case .turn:     return "转牌 TURN"
+                        case .river:    return "河牌 RIVER"
+                        case .showdown: return "SHOWDOWN"
+                        case .handover: return "摊牌"
+                        @unknown default: return ""
                         }
-                        .padding(.horizontal, 9).padding(.vertical, 3.5)
-                        .background(Capsule().fill(Color.black.opacity(0.45)))
-                        .overlay(Capsule().stroke(FlatTheme.activeRing.opacity(0.35), lineWidth: 0.8))
-                        .position(x: cx, y: cy + commCardH * 0.95)
+                    }()
+                    VStack(spacing: 3) {
+                        if !stageText.isEmpty {
+                            Text(stageText)
+                                .font(.system(size: potFont * 0.40,
+                                              weight: .bold,
+                                              design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 7).padding(.vertical, 1.5)
+                                .background(Capsule().fill(Color.black.opacity(0.45)))
+                                .overlay(Capsule().stroke(
+                                    FlatTheme.activeRing.opacity(0.5),
+                                    lineWidth: 0.8))
+                        }
+                        if game.pot > 0 {
+                            HStack(spacing: 5) {
+                                Circle()
+                                    .fill(FlatTheme.activeRing)
+                                    .frame(width: potFont * 0.34,
+                                           height: potFont * 0.34)
+                                Text("底池 \(game.pot)")
+                                    .font(.system(size: potFont,
+                                                  weight: .bold,
+                                                  design: .rounded))
+                                    .foregroundStyle(FlatTheme.raiseAmber)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                            .padding(.horizontal, 9).padding(.vertical, 3.5)
+                            .background(Capsule().fill(Color.black.opacity(0.45)))
+                            .overlay(Capsule().stroke(
+                                FlatTheme.activeRing.opacity(0.35),
+                                lineWidth: 0.8))
+                        }
                     }
+                    .position(x: cx, y: cy + commCardH * 0.95)
 
                     // 座位（reveal 仅摊牌时翻开 AI 底牌）。
                     SeatNode(player: game.players[0], index: 0,
@@ -487,16 +517,16 @@ private struct PokerCardView: View {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: -1) {
                         Text(card.rank.label)
-                            .font(.system(size: size.height * 0.26, weight: .bold, design: .rounded))
+                            .font(.system(size: size.height * 0.28, weight: .bold, design: .rounded))
                         Text(card.suit.symbol)
-                            .font(.system(size: size.height * 0.20))
+                            .font(.system(size: size.height * 0.22))
                     }
                     .foregroundStyle(ink)
                     Spacer(minLength: 0)
                 }
                 Spacer(minLength: 0)
                 Text(card.suit.symbol)
-                    .font(.system(size: size.height * 0.44, weight: .semibold))
+                    .font(.system(size: size.height * 0.50, weight: .bold))
                     .foregroundStyle(ink)
                 Spacer(minLength: 0)
             }
