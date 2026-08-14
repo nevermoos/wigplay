@@ -533,6 +533,16 @@ fileprivate struct SeatNode: View {
 
     var body: some View {
         ZStack {
+            // 座位身份底色：玩家专属色，呼应设计稿「颜色区分玩家」
+            RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                .fill(identity.opacity(player.isHuman ? 0.22 : 0.12))
+                .frame(width: seatW, height: seatH)
+            if player.isHuman {
+                RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                    .stroke(FlatTheme.chipGold, lineWidth: 1.5)
+                    .frame(width: seatW, height: seatH)
+            }
+
             // 手牌组
             HStack(spacing: 2) {
                 ForEach(0..<2, id: \.self) { idx in
@@ -589,11 +599,12 @@ fileprivate struct SeatNode: View {
                     .position(x: -seatW / 2 + 8, y: seatH / 2 - 8)
             }
 
-            // 当前行动者金环
+            // 当前行动者金环 + 光晕
             if isCurrent && !player.folded {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .stroke(FlatTheme.chipGold, lineWidth: 1.6)
                     .frame(width: seatW + 3, height: seatH + 3)
+                    .shadow(color: FlatTheme.chipGold.opacity(0.85), radius: 6, x: 0, y: 0)
                     .position(x: 0, y: 0)
             }
 
