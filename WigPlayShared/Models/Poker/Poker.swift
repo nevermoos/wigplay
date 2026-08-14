@@ -361,7 +361,7 @@ fileprivate struct SeatNode: View {
                             .foregroundStyle(identity)
                         Text("\(player.chips)")
                             .font(.system(size: chipFont, weight: .semibold, design: .rounded))
-                            .foregroundStyle(FlatTheme.btnText)
+                            .foregroundStyle(FlatTheme.chipGreen)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -370,15 +370,26 @@ fileprivate struct SeatNode: View {
             .padding(.horizontal, 5).padding(.vertical, 3)
             .frame(width: seatW, height: seatH)
             .background(
-                RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                    .fill(identity.lightened(by: 0.82))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                            .stroke(isCurrent ? FlatTheme.activeRing : identity,
-                                    lineWidth: isCurrent ? 2.4 : 1.0)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                        .fill(FlatTheme.seatBg)
+                    RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                        .stroke(isCurrent ? FlatTheme.activeRing : FlatTheme.seatBorder,
+                                lineWidth: isCurrent ? 2.8 : 1.0)
+                    // 顶部身份色细条：保留「哪个玩家是谁」的可识别性
+                    VStack {
+                        Rectangle()
+                            .fill(identity)
+                            .frame(height: isCurrent ? 2.0 : 1.2)
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: FlatTheme.seatR,
+                                                 style: .continuous)
+                            )
+                        Spacer(minLength: 0)
+                    }
+                }
             )
-            .opacity(player.folded ? 0.5 : 1)
+            .opacity(player.folded ? 0.45 : 1)
 
             // 庄家 / 盲注徽标：座位左上角小圆点，不占竖向空间。
             if let badge {
@@ -444,6 +455,11 @@ private enum FlatTheme {
     // 状态 / 行动者
     static let activeRing    = Color(hex: 0xF2C943)   // 当前行动者金环（设计稿精确值）
 
+    // 座位卡（深色底 + 微亮边框，对齐 Figma 深色座位）
+    static let seatBg        = Color(hex: 0x0A2818)
+    static let seatBorder    = Color.white.opacity(0.14)
+    static let chipGreen     = Color(hex: 0x18A046)    // 筹码数字绿（设计稿）
+
     // 操作按钮（Figma 设计稿：四色胶囊）
     static let btnText       = Color(hex: 0xFFFFFF)
     static let dangerRed     = Color(hex: 0xBA2724)   // 弃牌 / 全押
@@ -500,6 +516,16 @@ private struct PokerCardBack: View {
         ZStack {
             RoundedRectangle(cornerRadius: FlatTheme.cardR, style: .continuous)
                 .fill(FlatTheme.cardBackFill)
+            // 对角交叉纹路（Figma 牌背风格）
+            Path { p in
+                p.move(to: CGPoint(x: 3, y: 3))
+                p.addLine(to: CGPoint(x: size.width - 3, y: size.height - 3))
+                p.move(to: CGPoint(x: size.width - 3, y: 3))
+                p.addLine(to: CGPoint(x: 3, y: size.height - 3))
+            }
+            .stroke(FlatTheme.cardBackLine,
+                    style: StrokeStyle(lineWidth: 0.8, lineCap: .round))
+            .padding(2)
             RoundedRectangle(cornerRadius: FlatTheme.cardR * 0.55, style: .continuous)
                 .stroke(FlatTheme.cardBackLine, lineWidth: 1)
                 .padding(3)
