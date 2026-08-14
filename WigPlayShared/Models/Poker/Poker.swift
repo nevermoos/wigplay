@@ -131,6 +131,10 @@ private struct PokerLargeBoard: View {
             CGPoint(x: rightX, y: midY)     // 5
         ]
 
+        // 牌桌椭圆台面：刚好落在座位环内侧，营造真实牌桌边界
+        let tableRX = (rightX - leftX) / 2 * 0.94
+        let tableRY = (botY - topY) / 2 * 0.94
+
         let sText = stageText(for: game.stage)
         let isHumanTurn = game.currentPlayerIndex == 0
             && !game.players[0].folded
@@ -147,6 +151,24 @@ private struct PokerLargeBoard: View {
                 center: .center,
                 startRadius: 0,
                 endRadius: u * 0.40
+            )
+
+            // 牌桌椭圆台面 + 描边，强化「牌桌」隐喻（呼应 medium 设计）
+            Ellipse()
+                .fill(FlatTheme.feltGreen)
+                .frame(width: tableRX * 2, height: tableRY * 2)
+                .position(x: cx, y: cy)
+            Ellipse()
+                .stroke(FlatTheme.feltBorder, lineWidth: 2.5)
+                .frame(width: tableRX * 2, height: tableRY * 2)
+                .position(x: cx, y: cy)
+
+            // 边缘暗角，增强纵深感
+            RadialGradient(
+                colors: [Color.clear, Color.black.opacity(0.35)],
+                center: .center,
+                startRadius: u * 0.28,
+                endRadius: u * 0.55
             )
 
             // 6 个边缘座位
