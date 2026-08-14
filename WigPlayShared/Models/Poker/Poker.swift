@@ -205,7 +205,7 @@ private struct PokerLargeBoard: View {
                 }
                 CommunityView(cards: game.community,
                               cardSize: CGSize(width: commCardW, height: commCardH))
-                Text(isHumanTurn ? "待行动"
+                Text(isHumanTurn ? "行动"
                      : (game.stage == .handover ? "摊牌" : "等待中…"))
                     .font(.system(size: stageFont, weight: .bold, design: .rounded))
                     .foregroundStyle(FlatTheme.badgeText)
@@ -696,6 +696,7 @@ fileprivate struct PokerCardView: View {
             RoundedRectangle(cornerRadius: FlatTheme.cardR, style: .continuous)
                 .stroke(FlatTheme.cardBorder, lineWidth: 0.8)
         )
+        .shadow(color: .black.opacity(0.22), radius: 1.5, x: 0, y: 1)
         .frame(width: size.width, height: size.height)
     }
 }
@@ -722,6 +723,7 @@ fileprivate struct PokerCardBack: View {
                 .stroke(FlatTheme.cardBackLine, lineWidth: 1)
                 .padding(3)
         }
+        .shadow(color: .black.opacity(0.22), radius: 1.5, x: 0, y: 1)
         .frame(width: size.width, height: size.height)
     }
 }
