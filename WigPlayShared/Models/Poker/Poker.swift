@@ -164,6 +164,9 @@ public struct PokerTemplate: WidgetGameTemplate {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                             }
+                            // 下注变化时的轻量过渡（WidgetKit 于刷新帧呈现）
+                            .animation(.spring(response: 0.3, dampingFraction: 0.8),
+                                       value: game.pot)
                             .padding(.horizontal, 9).padding(.vertical, 3.5)
                             .background(Capsule().fill(Color.black.opacity(0.45)))
                             .overlay(Capsule().stroke(
@@ -381,7 +384,10 @@ fileprivate struct SeatNode: View {
                             PokerCardBack(size: cardSize)
                         }
                     }
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
                 }
+                .animation(.spring(response: 0.32, dampingFraction: 0.85),
+                           value: reveal)
                 HStack(spacing: 3) {
                     Text(player.name)
                         .font(.system(size: nameFont, weight: .bold))
@@ -574,14 +580,20 @@ private struct CommunityView: View {
     var body: some View {
         HStack(spacing: cardSize.width * 0.08) {
             ForEach(0..<5, id: \.self) { i in
-                if i < cards.count {
-                    PokerCardView(card: cards[i], size: cardSize)
-                } else {
-                    RoundedRectangle(cornerRadius: FlatTheme.cardR, style: .continuous)
-                        .stroke(Color.white.opacity(0.40), lineWidth: 1)
-                        .frame(width: cardSize.width, height: cardSize.height)
+                Group {
+                    if i < cards.count {
+                        PokerCardView(card: cards[i], size: cardSize)
+                    } else {
+                        RoundedRectangle(cornerRadius: FlatTheme.cardR, style: .continuous)
+                            .stroke(Color.white.opacity(0.40), lineWidth: 1)
+                            .frame(width: cardSize.width, height: cardSize.height)
+                    }
                 }
+                // 发牌入场过渡：WidgetKit 静态渲染下于刷新帧呈现轻微缩放淡入
+                .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }
+        .animation(.spring(response: 0.32, dampingFraction: 0.85),
+                   value: cards.count)
     }
 }
