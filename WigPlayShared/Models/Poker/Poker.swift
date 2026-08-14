@@ -319,13 +319,17 @@ private struct ControlBar: View {
                               btnFont: CGFloat) -> some View {
         Button(intent: WidgetTapIntent(kind: kind, action: action)) {
             Text(label)
-                .font(.system(size: btnFont, weight: .bold))
+                .font(.system(size: btnFont, weight: .bold, design: .rounded))
                 .foregroundStyle(textColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: btnW, height: btnH)
-                .background(Capsule().fill(color))
-                .overlay(Capsule().stroke(border, lineWidth: 1))
+                .background(
+                    Capsule()
+                        .fill(color)
+                        .overlay(Capsule().stroke(border, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.28), radius: 2.5, y: 1.5)
+                )
         }
         .buttonStyle(.plain)
     }
