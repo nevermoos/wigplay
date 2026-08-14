@@ -257,9 +257,14 @@ private struct ControlBar: View {
         ZStack {
             // 操作条底色（仅底部一条，不铺满画布，避免遮挡座位点击）。
             Rectangle()
-                .fill(FlatTheme.bgGray)
+                .fill(FlatTheme.seatBg)
                 .frame(width: canvasW, height: controlH)
                 .position(x: canvasW / 2, y: cyBar)
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(FlatTheme.seatBorder)
+                        .frame(height: 1)
+                }
 
             if game.stage == .handover {
                 VStack(spacing: 3) {
