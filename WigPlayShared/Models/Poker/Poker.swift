@@ -182,13 +182,9 @@ private struct PokerLargeBoard: View {
         let toCall = game.toCall(for: 0)
 
         ZStack {
-            // 统一背景：Rectangle + ignoresSafeArea 显式铺满整个 widget 容器。
-            // 关键：必须延伸到 widget 容器的所有边缘（包括圆角外），让 widget 内容
-            // 单层覆盖整个区域；WidgetKit 圆角遮罩会自动裁剪，抗锯齿像素全部落在
-            // 同一种纯色上，从源头消除边缘渐变圈。
-            Rectangle()
-                .fill(PokerTemplate.widgetBackground)
-                .ignoresSafeArea(.all)
+            // 透明背景：德州扑克板不再自己绘制底色，透出 widget 容器的系统默认
+            // 渐变底，与整个小组件背景统一（containerBackground 已设为 Color.clear）。
+            Color.clear
 
             // 6 个边缘座位
             ForEach(0..<6, id: \.self) { i in
@@ -358,11 +354,8 @@ private struct PokerMediumBoard: View {
         let seatCenters = [c0, c1, c2, c3, c4, c5]
 
         ZStack {
-            // 统一背景：Rectangle + ignoresSafeArea 显式铺满整个 widget 容器，
-            // 单层覆盖避免边缘渐变圈（与 Large 布局相同策略）。
-            Rectangle()
-                .fill(PokerTemplate.widgetBackground)
-                .ignoresSafeArea(.all)
+            // 透明背景：与 Large 布局一致，透出系统默认渐变底，统一背景。
+            Color.clear
 
             CommunityView(cards: game.community,
                           cardSize: CGSize(width: commCardW, height: commCardH))
@@ -451,7 +444,7 @@ private struct ControlBar: View {
         let cyBar = canvasH - controlH / 2
         ZStack {
             Rectangle()
-                .fill(PokerTemplate.widgetBackground)
+                .fill(Color.clear)
                 .frame(width: canvasW, height: controlH)
                 .position(x: canvasW / 2, y: cyBar)
                 .overlay(alignment: .top) {
