@@ -49,7 +49,8 @@ public protocol WidgetGameTemplate {
     func aiRespond(_ state: inout State) -> TapResult
     /// Drives a non-cell intent action (e.g. poker fold/check/call/raise/deal,
     /// or a generic control). Defaults to a no-op (`.rejected`).
-    func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult
+    /// `value` carries an optional payload (e.g. the chosen raise amount for `.raiseTo`).
+    func applyIntentAction(_ state: inout State, action: WidgetAction, value: Int?) -> TapResult
     /// Drives a calculator keypress (digit / operator / equals / clear …).
     /// Defaults to a no-op (`.rejected`).
     func applyCalculatorKey(_ state: inout State, key: String) -> TapResult
@@ -74,7 +75,7 @@ extension WidgetGameTemplate {
     public var supportsAI: Bool { false }
     public func undo(_ state: inout State) -> TapResult { .rejected }
     public func aiRespond(_ state: inout State) -> TapResult { .rejected }
-    public func applyIntentAction(_ state: inout State, action: WidgetAction) -> TapResult { .rejected }
+    public func applyIntentAction(_ state: inout State, action: WidgetAction, value: Int? = nil) -> TapResult { .rejected }
     public func applyCalculatorKey(_ state: inout State, key: String) -> TapResult { .rejected }
 
     public func applyCalculatorCell(_ state: inout State, row: Int, col: Int) -> TapResult { .rejected }
@@ -164,7 +165,7 @@ public struct AnyWidgetTemplate: Identifiable {
     private let _load: (AppGroupStore) -> Data
     private let _save: (Data, AppGroupStore) -> Void
     private let _board: (Data) -> AnyView
-    private let _applyAction: (inout Data, WidgetAction) -> TapResult
+    private let _applyAction: (inout Data, WidgetAction, Int?) -> TapResult
     private let _calcKey: (inout Data, String) -> TapResult
     private let _calcCell: (inout Data, Int, Int) -> TapResult
 
@@ -217,9 +218,9 @@ public struct AnyWidgetTemplate: Identifiable {
         self._board = { data in
             AnyView(base.boardView(stateData: data))
         }
-        self._applyAction = { data, action in
+        self._applyAction = { data, action, value in
             var state = (try? JSONDecoder().decode(T.State.self, from: data)) ?? base.initialState()
-            let result = base.applyIntentAction(&state, action: action)
+            let result = base.applyIntentAction(&state, action: action, value: value)
             if let encoded = try? JSONEncoder().encode(state) { data = encoded }
             return result
         }
@@ -242,7 +243,7 @@ public struct AnyWidgetTemplate: Identifiable {
     public func applyTap(_ data: inout Data, at position: GridPosition) -> TapResult { _apply(&data, position) }
     public func undo(_ data: inout Data) -> TapResult { _undo(&data) }
     public func aiRespond(_ data: inout Data) -> TapResult { _aiRespond(&data) }
-    public func applyIntentAction(_ data: inout Data, action: WidgetAction) -> TapResult { _applyAction(&data, action) }
+    public func applyIntentAction(_ data: inout Data, action: WidgetAction, value: Int? = nil) -> TapResult { _applyAction(&data, action, value) }
     public func applyCalculatorKey(_ data: inout Data, key: String) -> TapResult { _calcKey(&data, key) }
 
     public func applyCalculatorCell(_ data: inout Data, row: Int, col: Int) -> TapResult { _calcCell(&data, row, col) }

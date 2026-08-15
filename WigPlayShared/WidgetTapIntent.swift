@@ -22,6 +22,7 @@ public enum WidgetAction: String, AppEnum {
     case call = "call"
     case raise = "raise"
     case allIn = "allIn"
+    case raiseTo = "raiseTo"
     case deal = "deal"
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation { "动作" }
@@ -36,6 +37,7 @@ public enum WidgetAction: String, AppEnum {
             .call: DisplayRepresentation(title: "跟注", subtitle: "跟平当前注"),
             .raise: DisplayRepresentation(title: "加注", subtitle: "提高下注"),
             .allIn: DisplayRepresentation(title: "全押", subtitle: "押上全部筹码"),
+            .raiseTo: DisplayRepresentation(title: "设定加注额", subtitle: "滑杆选额"),
             .deal: DisplayRepresentation(title: "发牌", subtitle: "开始下一手"),
         ]
     }
@@ -58,6 +60,10 @@ public struct WidgetTapIntent: AppIntent {
     @Parameter(title: "动作", default: WidgetAction.none)
     public var action: WidgetAction
 
+    /// 加注滑杆选中的数额（配合 `.raiseTo` 动作使用）。
+    @Parameter(title: "加注数额")
+    public var raiseValue: Int?
+
     /// Optional raw key for calculator-style templates (e.g. "7", "+", "=").
     /// When present, `perform()` routes to `applyCalculatorKey` instead of the
     /// grid/action switch — so a calculator needs no extra `WidgetAction` cases.
@@ -71,16 +77,25 @@ public struct WidgetTapIntent: AppIntent {
         self.row = row
         self.col = col
         self.action = action
+        self.raiseValue = nil
     }
 
     public init(kind: String, action: WidgetAction) {
         self.kind = kind
         self.action = action
+        self.raiseValue = nil
     }
 
     public init(kind: String, key: String) {
         self.kind = kind
         self.key = key
+        self.raiseValue = nil
+    }
+
+    public init(kind: String, action: WidgetAction, raiseValue: Int) {
+        self.kind = kind
+        self.action = action
+        self.raiseValue = raiseValue
     }
 
     public func perform() async throws -> some IntentResult {
@@ -134,9 +149,9 @@ public struct WidgetTapIntent: AppIntent {
                 _ = template.aiRespond(&data)
             }
         default:
-            // fold/check/call/raise/deal — template-specific intent actions
+            // fold/check/call/raise/deal/raiseTo — template-specific intent actions
             // (e.g. a poker table). Board games like Gomoku never hit this.
-            _ = template.applyIntentAction(&data, action: action)
+            _ = template.applyIntentAction(&data, action: action, value: raiseValue)
         }
 
         template.saveState(data, store)

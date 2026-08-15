@@ -57,7 +57,15 @@ struct WigPlayWidget: Widget {
         ) { entry in
             WidgetBoardView(entry: entry)
                 .containerBackground(for: .widget) {
-                    PokerTemplate.widgetBackground
+                    // 显式 Rectangle + ignoresSafeArea：
+                    // 1. Color 在 containerBackground 中会被 WidgetKit 当作独立层
+                    //    渲染并自动套上 iOS 17+ 的「深度暗角」，widget 边缘出现渐变圈。
+                    // 2. 用 Rectangle 显式铺满整个 widget 容器（包括圆角外），让 widget
+                    //    内容自身负责完整覆盖；WidgetKit 圆角遮罩会自动裁剪，
+                    //    抗锯齿像素全部落在同一种纯色上，从源头消除边缘渐变。
+                    Rectangle()
+                        .fill(PokerTemplate.widgetBackground)
+                        .ignoresSafeArea(.all)
                 }
         }
         .configurationDisplayName("WigPlay 互动棋盘")

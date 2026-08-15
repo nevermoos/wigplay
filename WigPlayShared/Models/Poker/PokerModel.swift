@@ -204,6 +204,13 @@ public enum PokerStage: Int, Codable {
     case preflop = 0, flop, turn, river, showdown, handover
 }
 
+/// 整场对局（筹码耗尽）的胜负结果。
+public enum PokerMatchResult: Codable, Equatable {
+    case win      // 你赢下整场
+    case lose     // 电脑赢下整场
+    case generic  // 平局 / 重置
+}
+
 public struct PokerGame: Codable, Equatable {
     public var players: [PokerPlayer]
     public var community: [Card]
@@ -218,6 +225,12 @@ public struct PokerGame: Codable, Equatable {
     public var pot: Int
     public var winnerInfo: String?
     public var handNumber: Int
+    /// 人类玩家通过加注滑杆选中的累计下注值（含已下注部分）。
+    public var pendingRaise: Int = 0
+    /// 本局结束时获胜玩家下标集合（用于左上角「赢」标签）。
+    public var winnerIndices: [Int] = []
+    /// 整场对局结束（有人筹码耗尽）后的胜负结果；nil 表示对局仍在进行。
+    public var matchResult: PokerMatchResult? = nil
 
     public static let startingChips = 1000
     public static let bigBlind = 20
@@ -256,6 +269,25 @@ public struct PokerGame: Codable, Equatable {
     public func toCall(for i: Int) -> Int {
         guard players.indices.contains(i) else { return 0 }
         return max(0, currentBet - players[i].betThisRound)
+    }
+
+    /// 加注滑杆范围（单位：本轮额外投入的筹码增量）：
+    /// min = 最小合法加注增量（跟注额 + 最低加注），max = 当前玩家剩余全部筹码。
+    public func raiseAmountBounds() -> (min: Int, max: Int) {
+        let i = currentPlayerIndex
+        guard players.indices.contains(i), players[i].isHuman else {
+            return (Self.bigBlind, Self.startingChips)
+        }
+        let toCall = max(0, currentBet - players[i].betThisRound)
+        let maxInc = players[i].chips
+        let minInc = min(toCall + minRaise, maxInc)
+        return (minInc, maxInc)
+    }
+
+    /// 设定滑杆选中的加注数额（累计下注值），自动夹紧到合法范围。
+    public mutating func setPendingRaise(_ amount: Int) {
+        let (lo, hi) = raiseAmountBounds()
+        pendingRaise = min(max(amount, lo), hi)
     }
 
     private func canAct(_ i: Int) -> Bool {
@@ -310,6 +342,8 @@ public struct PokerGame: Codable, Equatable {
         community = []
         pot = 0
         winnerInfo = nil
+        self.winnerIndices = []
+        self.pendingRaise = 0
         handNumber += 1
 
         // 标准盲注轮换：庄家按钮每局顺时针移动，小盲/大盲依次为庄家左侧两位。
@@ -354,6 +388,9 @@ public struct PokerGame: Codable, Equatable {
         }
         dealerIndex = 0
         handNumber = 0
+        self.winnerIndices = []
+        self.pendingRaise = 0
+        self.matchResult = nil
     }
 
     private mutating func advanceToFirstActor() {
@@ -405,6 +442,45 @@ public struct PokerGame: Codable, Equatable {
             for j in 0..<players.count where j != i {
                 if canAct(j) { players[j].hasActedThisRound = false }
             }
+        }
+    }
+
+    /// 人类玩家使用滑杆选中的增量加注。
+    private mutating func performHumanRaise() {
+        let i = currentPlayerIndex
+        let (lo, hi) = raiseAmountBounds()
+        let inc = (pendingRaise >= lo && pendingRaise <= hi) ? pendingRaise : lo
+        let amount = min(inc, players[i].chips)
+        guard amount > 0 else { return }
+        let prevMax = currentBet
+        postBet(player: i, amount: amount)
+        let raiseSize = players[i].betThisRound - prevMax
+        if players[i].betThisRound > prevMax {
+            currentBet = players[i].betThisRound
+        }
+        if raiseSize >= minRaise {
+            minRaise = max(minRaise, raiseSize)
+            for j in 0..<players.count where j != i {
+                if canAct(j) { players[j].hasActedThisRound = false }
+            }
+        }
+        players[i].hasActedThisRound = true
+        pendingRaise = 0
+    }
+
+    /// 整场对局（筹码耗尽）结束后判定胜负。
+    private mutating func finalizeMatchIfNeeded() {
+        guard stage == .handover else { return }
+        let humanBust = players[0].chips <= 0
+        let aiBust = players.dropFirst().allSatisfy { $0.chips <= 0 }
+        guard humanBust || aiBust else { return }
+        let humanChips = players[0].chips
+        if humanChips > 0 {
+            self.matchResult = .win
+        } else if players.dropFirst().contains(where: { $0.chips > 0 }) {
+            self.matchResult = .lose
+        } else {
+            self.matchResult = .generic
         }
     }
 
@@ -476,6 +552,8 @@ public struct PokerGame: Codable, Equatable {
             winnerInfo = "\(players[w].name) 胜 · 其余弃牌"
             pot = 0
             stage = .handover
+            self.winnerIndices = [w]
+            finalizeMatchIfNeeded()
             return
         }
         settle()
@@ -487,6 +565,8 @@ public struct PokerGame: Codable, Equatable {
         winnerInfo = "\(names) 胜 · \(desc)"
         pot = 0
         stage = .handover
+        self.winnerIndices = winners
+        finalizeMatchIfNeeded()
     }
 
     /// 按各玩家本手累计下注（totalBetThisHand）构建分层边池并分配给最优牌型者。
@@ -579,7 +659,11 @@ public struct PokerGame: Codable, Equatable {
         guard stage != .handover, stage != .showdown else { return }
         guard currentPlayerIndex < players.count,
               players[currentPlayerIndex].isHuman, canAct(currentPlayerIndex) else { return }
-        applyMove(move, for: currentPlayerIndex)
+        if move == .raise {
+            performHumanRaise()
+        } else {
+            applyMove(move, for: currentPlayerIndex)
+        }
         advance()
         runAIUntilHuman()
     }

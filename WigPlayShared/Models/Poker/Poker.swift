@@ -7,7 +7,8 @@ public struct PokerTemplate: WidgetGameTemplate {
     public let rows = 1
     public let cols = 1
     public let accentColor = Color(hex: 0x6DEEB6)
-    public static let widgetBackground = Color(hex: 0x162D25)
+    /// 统一背景：单一绿色填充（去掉任何渐变 / 对比色牌桌），与德州扑克桌面完全一致。
+    public static let widgetBackground = Color(hex: 0x126B3E)
 
     public func initialState() -> PokerGame { PokerGame() }
 
@@ -15,13 +16,15 @@ public struct PokerTemplate: WidgetGameTemplate {
         return .rejected
     }
 
-    public func applyIntentAction(_ state: inout PokerGame, action: WidgetAction) -> TapResult {
+    public func applyIntentAction(_ state: inout PokerGame, action: WidgetAction, value: Int?) -> TapResult {
         switch action {
         case .fold:  state.applyHumanMove(.fold)
         case .check: state.applyHumanMove(.check)
         case .call:  state.applyHumanMove(.call)
         case .raise: state.applyHumanMove(.raise)
         case .allIn: state.applyHumanMove(.allIn)
+        case .raiseTo:
+            if let v = value { state.setPendingRaise(v) }
         case .deal:  state.startNextHand()
         default:     return .rejected
         }
@@ -63,19 +66,24 @@ fileprivate func pokerBadge(for i: Int, in game: PokerGame) -> String? {
     return i == game.dealerIndex ? "D" : nil
 }
 
-/// 下注/盲注药丸文案：翻牌前对盲注座位标注 SB/BB，其余显示本轮回合下注额。
+/// 下注药丸文案：显示本轮回合下注额（盲注角色由专门的 blindLabel 单独高亮）。
 fileprivate func betLabel(for i: Int, in game: PokerGame) -> String? {
     let p = game.players[i]
     guard p.betThisRound > 0 else { return nil }
-    if game.stage == .preflop {
-        if i == game.smallBlindIndex, p.betThisRound == PokerGame.smallBlind {
-            return "SB\(p.betThisRound)"
-        }
-        if i == game.bigBlindIndex, p.betThisRound == PokerGame.bigBlind {
-            return "BB\(p.betThisRound)"
-        }
-    }
     return "\(p.betThisRound)"
+}
+
+/// 大盲 / 小盲角色徽标（仅翻牌前显示，对所有玩家含电脑均清晰可见）。
+fileprivate func blindLabel(for i: Int, in game: PokerGame) -> String? {
+    guard game.stage == .preflop else { return nil }
+    if i == game.smallBlindIndex { return "小盲 SB" }
+    if i == game.bigBlindIndex { return "大盲 BB" }
+    return nil
+}
+
+/// 大小盲注徽标底色：小盲亮蓝、大盲亮粉红，颜色编码一眼可辨。
+fileprivate func blindColor(for text: String) -> Color {
+    return text.hasPrefix("小") ? FlatTheme.sbBg : FlatTheme.bbBg
 }
 
 /// 把筹码数字格式化为设计稿样式（1.5k / 980）。
@@ -146,10 +154,9 @@ private struct PokerLargeBoard: View {
         let cx = W / 2
         let cy = H / 2
 
-        // 座位尺寸：严格对齐设计稿（AI 座位 78×58 @322，人类座位更宽 150×58）。
+        // 座位尺寸：所有 6 名玩家（含人类）统一为 78×58 @322，发牌区域尺寸完全一致。
         let seatW      = handCardW * 2 + u * 0.124      // ≈78@322
         let seatH      = handCardH + u * 0.096           // ≈58@322
-        let humanSeatW = seatW * 1.92                     // ≈150@322
 
         // 6 个屏幕锚点（椭圆牌桌环，对齐设计稿）：
         // 0=顶中(庄家) 1=右上 2=右下 3=底中(你) 4=左下 5=左上
@@ -157,7 +164,7 @@ private struct PokerLargeBoard: View {
             CGPoint(x: cx,       y: H * 0.185),  // 顶中
             CGPoint(x: W * 0.855, y: H * 0.375),  // 右上
             CGPoint(x: W * 0.855, y: H * 0.665),  // 右下
-            CGPoint(x: cx,       y: H * 0.885),  // 底中（你）
+            CGPoint(x: cx,       y: H * 0.78),   // 底中（你）—上移给底部加注滑杆让出空间，避免重叠
             CGPoint(x: W * 0.145, y: H * 0.665),  // 左下
             CGPoint(x: W * 0.145, y: H * 0.375)   // 左上
         ]
@@ -175,8 +182,13 @@ private struct PokerLargeBoard: View {
         let toCall = game.toCall(for: 0)
 
         ZStack {
-            // 统一背景：与小程序 widgetBackground 完全一致（去掉对比色牌桌与暗角）
-            PokerTemplate.widgetBackground
+            // 统一背景：Rectangle + ignoresSafeArea 显式铺满整个 widget 容器。
+            // 关键：必须延伸到 widget 容器的所有边缘（包括圆角外），让 widget 内容
+            // 单层覆盖整个区域；WidgetKit 圆角遮罩会自动裁剪，抗锯齿像素全部落在
+            // 同一种纯色上，从源头消除边缘渐变圈。
+            Rectangle()
+                .fill(PokerTemplate.widgetBackground)
+                .ignoresSafeArea(.all)
 
             // 6 个边缘座位
             ForEach(0..<6, id: \.self) { i in
@@ -185,11 +197,14 @@ private struct PokerLargeBoard: View {
                          isCurrent: game.currentPlayerIndex == i,
                          reveal: p.isHuman || game.stage == .handover,
                          center: seatCenters[i],
-                         seatW: p.isHuman ? humanSeatW : seatW, seatH: seatH,
+                         seatW: seatW, seatH: seatH,
                          cardSize: CGSize(width: handCardW, height: handCardH),
                          chipFont: chipFont, betFont: betFont,
                          badge: pokerBadge(for: i, in: game),
                          betText: betLabel(for: i, in: game),
+                         blindText: blindLabel(for: i, in: game),
+                         isWinner: game.winnerIndices.contains(i),
+                         cornerOnRight: seatCenters[i].x < W * 0.28,
                          isHumanTurn: isHumanTurn && i == 0)
             }
 
@@ -229,14 +244,19 @@ private struct PokerLargeBoard: View {
                                    btnFont: btnFont)
                     .position(x: cx, y: H - 22)
             } else if isHumanTurn {
-                CornerActionButton(label: "过牌", en: "CHECK",
-                                   textColor: FlatTheme.checkText,
+                // 四角按钮在 X / Y 方向均镜像对齐：上沿与下沿到边缘的内边距相同。
+                let insetY = pad + cornerBtnH / 2
+                let topY = insetY
+                let botY = H - insetY
+                // 左上：全押
+                CornerActionButton(label: "全押", en: "ALL IN",
+                                   textColor: FlatTheme.foldText,
                                    fill: FlatTheme.btnBg,
-                                   kind: kind, action: .check,
+                                   kind: kind, action: .allIn,
                                    btnW: cornerBtnW, btnH: cornerBtnH,
                                    btnFont: btnFont)
-                    .position(x: pad + cornerBtnW / 2 + 2,
-                              y: pad + cornerBtnH / 2 + 2)
+                    .position(x: pad + cornerBtnW / 2 + 2, y: topY)
+                // 右上：跟注 / 过牌（二者逻辑互斥，合并为一个按钮）
                 CornerActionButton(
                     label: toCall > 0 ? "跟注" : "过牌",
                     en: toCall > 0 ? "CALL" : "CHECK",
@@ -246,33 +266,49 @@ private struct PokerLargeBoard: View {
                     action: toCall > 0 ? .call : .check,
                     btnW: cornerBtnW, btnH: cornerBtnH,
                     btnFont: btnFont)
-                    .position(x: W - pad - cornerBtnW / 2 - 2,
-                              y: pad + cornerBtnH / 2 + 2)
+                    .position(x: W - pad - cornerBtnW / 2 - 2, y: topY)
+                // 左下：加注
                 CornerActionButton(label: "加注", en: "RAISE",
                                    textColor: FlatTheme.raiseText,
                                    fill: FlatTheme.btnBg,
                                    kind: kind, action: .raise,
                                    btnW: cornerBtnW, btnH: cornerBtnH,
                                    btnFont: btnFont)
-                    .position(x: pad + cornerBtnW / 2 + 2,
-                              y: H - pad - cornerBtnH / 2 - 2)
+                    .position(x: pad + cornerBtnW / 2 + 2, y: botY)
+                // 右下：弃牌
                 CornerActionButton(label: "弃牌", en: "FOLD",
                                    textColor: FlatTheme.foldText,
                                    fill: FlatTheme.btnBg,
                                    kind: kind, action: .fold,
                                    btnW: cornerBtnW, btnH: cornerBtnH,
                                    btnFont: btnFont)
-                    .position(x: W - pad - cornerBtnW / 2 - 2,
-                              y: H - pad - cornerBtnH / 2 - 2)
+                    .position(x: W - pad - cornerBtnW / 2 - 2, y: botY)
+                // 加注滑杆：底部中央，位于人类座位下方，最大值 = 当前玩家剩余筹码
+                RaiseSliderView(game: game, kind: kind,
+                                sliderW: W - 2 * (pad + cornerBtnW + 8),
+                                sliderH: 12, font: btnFont * 0.92)
+                    .position(x: cx, y: H - 14)
             } else {
                 Text("等待其他玩家…")
                     .font(.system(size: btnFont * 0.9))
                     .foregroundStyle(FlatTheme.waitText)
                     .position(x: cx, y: H - 18)
             }
+
+            // 整场对局结束的胜负横幅（与每局「赢」标签并存，明确谁赢下全场）
+            if let mr = game.matchResult {
+                Text(mr == .win ? "🏆 你赢下全场" : mr == .lose ? "电脑赢下全场" : "全场结束 · 平局")
+                    .font(.system(size: potFont * 0.92, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.horizontal, 14).padding(.vertical, 6)
+                    .background(Capsule().fill(FlatTheme.potBg))
+                    .position(x: cx, y: cy)
+            }
         }
         .frame(width: W, height: H)
-        .clipped()
+        // 移除 .clipped()：让 widget 容器的圆角遮罩自动裁剪，避免矩形裁剪在
+        // 圆角处露出 containerBackground 产生边缘渐变。
     }
 }
 
@@ -285,7 +321,7 @@ private struct PokerMediumBoard: View {
 
     var body: some View {
         let pad: CGFloat = 6
-        let controlH = min(max(H * 0.15, 30), 58)
+        let controlH = min(max(H * 0.26, 50), 92)
         let fieldTop = pad
         let fieldBottom = H - controlH - pad
         let fieldW = max(W - 2 * pad, 1)
@@ -322,8 +358,11 @@ private struct PokerMediumBoard: View {
         let seatCenters = [c0, c1, c2, c3, c4, c5]
 
         ZStack {
-            // 统一背景：与小程序 widgetBackground 完全一致
-            PokerTemplate.widgetBackground
+            // 统一背景：Rectangle + ignoresSafeArea 显式铺满整个 widget 容器，
+            // 单层覆盖避免边缘渐变圈（与 Large 布局相同策略）。
+            Rectangle()
+                .fill(PokerTemplate.widgetBackground)
+                .ignoresSafeArea(.all)
 
             CommunityView(cards: game.community,
                           cardSize: CGSize(width: commCardW, height: commCardH))
@@ -364,6 +403,9 @@ private struct PokerMediumBoard: View {
                          chipFont: chipFont, betFont: betFont,
                          badge: pokerBadge(for: i, in: game),
                          betText: betLabel(for: i, in: game),
+                         blindText: blindLabel(for: i, in: game),
+                         isWinner: game.winnerIndices.contains(i),
+                         cornerOnRight: seatCenters[i].x < W * 0.30,
                          isHumanTurn: game.currentPlayerIndex == 0
                             && !game.players[0].folded
                             && !game.players[0].isAllIn
@@ -375,9 +417,21 @@ private struct PokerMediumBoard: View {
             ControlBar(game: game, kind: kind, canvasW: W, canvasH: H,
                        controlH: controlH, pad: pad, btnFont: btnFont,
                        nameFont: nameFont)
+
+            // 整场对局结束的胜负横幅（明确谁赢下全场）
+            if let mr = game.matchResult {
+                Text(mr == .win ? "🏆 你赢下全场" : mr == .lose ? "电脑赢下全场" : "全场结束 · 平局")
+                    .font(.system(size: max(nameFont * 0.9, 13),
+                                  weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .background(Capsule().fill(FlatTheme.potBg))
+                    .position(x: cx, y: cy)
+            }
         }
         .frame(width: W, height: H)
-        .clipped()
+        // 移除 .clipped()：让 widget 容器的圆角遮罩自动裁剪。
     }
 }
 
@@ -438,32 +492,41 @@ private struct ControlBar: View {
                 let toCall = game.toCall(for: 0)
                 let spacing = min(canvasW * 0.02, 8)
                 let btnW = (canvasW - 2 * pad - 3 * spacing) / 4
-                let btnH = controlH * 0.62
-                HStack(spacing: spacing) {
-                    CornerActionButton(label: "弃牌", en: "FOLD",
-                                       textColor: FlatTheme.foldText,
-                                       fill: FlatTheme.btnBg,
-                                       kind: kind, action: .fold,
-                                       btnW: btnW, btnH: btnH, btnFont: btnFont)
-                    CornerActionButton(
-                        label: toCall > 0 ? "跟注" : "过牌",
-                        en: toCall > 0 ? "CALL" : "CHECK",
-                        textColor: toCall > 0 ? FlatTheme.callText : FlatTheme.checkText,
-                        fill: FlatTheme.btnBg,
-                        kind: kind,
-                        action: toCall > 0 ? .call : .check,
-                        btnW: btnW, btnH: btnH, btnFont: btnFont)
-                    CornerActionButton(label: "加注", en: "RAISE",
-                                       textColor: FlatTheme.raiseText,
-                                       fill: FlatTheme.btnBg,
-                                       kind: kind, action: .raise,
-                                       btnW: btnW, btnH: btnH, btnFont: btnFont)
-                    CornerActionButton(label: "全押", en: "ALL IN",
-                                       textColor: FlatTheme.foldText,
-                                       fill: FlatTheme.btnBg,
-                                       kind: kind, action: .allIn,
-                                       btnW: btnW, btnH: btnH, btnFont: btnFont)
+                let btnH = controlH * 0.50
+                VStack(spacing: 3) {
+                    // 加注滑杆（最大值 = 当前玩家剩余筹码）
+                    RaiseSliderView(game: game, kind: kind,
+                                    sliderW: canvasW - 2 * pad - 10,
+                                    sliderH: 8,
+                                    font: max(btnFont * 0.9, 11))
+                    HStack(spacing: spacing) {
+                        CornerActionButton(label: "弃牌", en: "FOLD",
+                                           textColor: FlatTheme.foldText,
+                                           fill: FlatTheme.btnBg,
+                                           kind: kind, action: .fold,
+                                           btnW: btnW, btnH: btnH, btnFont: btnFont)
+                        CornerActionButton(
+                            label: toCall > 0 ? "跟注" : "过牌",
+                            en: toCall > 0 ? "CALL" : "CHECK",
+                            textColor: toCall > 0 ? FlatTheme.callText : FlatTheme.checkText,
+                            fill: FlatTheme.btnBg,
+                            kind: kind,
+                            action: toCall > 0 ? .call : .check,
+                            btnW: btnW, btnH: btnH, btnFont: btnFont)
+                        CornerActionButton(label: "加注", en: "RAISE",
+                                           textColor: FlatTheme.raiseText,
+                                           fill: FlatTheme.btnBg,
+                                           kind: kind, action: .raise,
+                                           btnW: btnW, btnH: btnH, btnFont: btnFont)
+                        CornerActionButton(label: "全押", en: "ALL IN",
+                                           textColor: FlatTheme.foldText,
+                                           fill: FlatTheme.btnBg,
+                                           kind: kind, action: .allIn,
+                                           btnW: btnW, btnH: btnH, btnFont: btnFont)
+                    }
+                    .frame(width: canvasW - 2 * pad)
                 }
+                .frame(width: canvasW - 2 * pad)
                 .position(x: canvasW / 2, y: cyBar)
             } else {
                 Text("等待其他玩家…")
@@ -514,6 +577,46 @@ private struct CornerActionButton: View {
     }
 }
 
+/// 加注滑杆（分段可点）：每段对应一个加注增量，已选段高亮。
+/// 取值范围 = [最小合法加注增量, 当前玩家剩余全部筹码]，最大值为剩余筹码。
+private struct RaiseSliderView: View {
+    let game: PokerGame
+    let kind: String
+    let sliderW: CGFloat
+    let sliderH: CGFloat
+    let font: CGFloat
+    let segments = 16
+
+    var body: some View {
+        let (lo, hi) = game.raiseAmountBounds()
+        let sliderValue = (game.pendingRaise >= lo && game.pendingRaise <= hi)
+            ? game.pendingRaise : lo
+        let span = max(1, hi - lo)
+        let segW = (sliderW - CGFloat(segments - 1) * 2) / CGFloat(segments)
+        VStack(spacing: 2) {
+            Text("加注 ＋\(sliderValue)")
+                .font(.system(size: font, weight: .bold, design: .rounded))
+                .foregroundStyle(FlatTheme.raiseText)
+                .lineLimit(1).minimumScaleFactor(0.55)
+                .frame(maxWidth: sliderW)
+            HStack(spacing: 2) {
+                ForEach(0..<segments, id: \.self) { k in
+                    let frac = Double(k) / Double(segments - 1)
+                    let amt = lo + Int(Double(span) * frac)
+                    let filled = amt <= sliderValue
+                    Button(intent: WidgetTapIntent(kind: kind, action: .raiseTo, raiseValue: amt)) {
+                        Capsule()
+                            .fill(filled ? FlatTheme.raiseText : Color.white.opacity(0.22))
+                            .frame(width: segW, height: sliderH)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(width: sliderW, height: sliderH)
+        }
+    }
+}
+
 // MARK: - 紧凑座位卡（左：手牌；右：金色筹码 + 下注；庄家章 + 你标签）
 
 fileprivate struct SeatNode: View {
@@ -529,9 +632,24 @@ fileprivate struct SeatNode: View {
     let betFont: CGFloat
     let badge: String?
     let betText: String?
+    let blindText: String?
+    let isWinner: Bool
+    let cornerOnRight: Bool
     let isHumanTurn: Bool
 
     private var identity: Color { Color(hex: UInt32(player.seatHex)) }
+
+    /// 角落状态徽标文案：赢 > 弃牌 > 全押。
+    private var statusText: String? {
+        if isWinner { return "赢" }
+        if player.folded { return "弃牌" }
+        if player.isAllIn { return "ALL IN" }
+        return nil
+    }
+    private var statusColor: Color {
+        if isWinner { return FlatTheme.raiseText }
+        return FlatTheme.foldText
+    }
 
     // 左上角身份标识：庄家章 / 你（电脑玩家不显示绿橙蓝紫文字名，仅靠半透明底色区分）
     private var identityMark: some View {
@@ -558,81 +676,98 @@ fileprivate struct SeatNode: View {
 
     var body: some View {
         ZStack {
-            // 座位身份底色：玩家专属色，呼应设计稿「颜色区分玩家」
-            RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                .fill(identity.opacity(player.isHuman ? 0.22 : 0.12))
-                .frame(width: seatW, height: seatH)
+            // 座位主体（牌面 + 下注）：折牌时仅主体变暗，徽标保持高亮，确保弃牌等状态清晰可见。
+            Group {
+                // 座位底色：半透明浅层，与统一绿色背景融为一体，整屏纯绿无暗角。
+                RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                    .fill(FlatTheme.seatBg)
+                    .frame(width: seatW, height: seatH)
 
-            // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
-            VStack(spacing: seatH * 0.12) {
-                // 上排：左=身份（庄家D章 / 你 / 名字），右=金色筹码
-                HStack(spacing: 3) {
-                    identityMark
-                    Spacer(minLength: 0)
-                    Text(formatChips(player.chips))
-                        .font(.system(size: chipFont, weight: .bold, design: .rounded))
-                        .foregroundStyle(FlatTheme.badgeText)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .padding(.horizontal, 4).padding(.vertical, 1)
-                        .background(Capsule().fill(FlatTheme.chipGold))
-                        .id("seat-chip-\(player.chips)")
-                        .transition(.scale(scale: 0.8).combined(with: .opacity))
-                        .animation(.spring(response: 0.30, dampingFraction: 0.8),
-                                   value: player.chips)
-                }
+                // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
+                VStack(spacing: seatH * 0.12) {
+                    // 上排：左=身份（庄家D章 / 你 / 名字），右=金色筹码
+                    HStack(spacing: 3) {
+                        identityMark
+                        Spacer(minLength: 0)
+                        Text(formatChips(player.chips))
+                            .font(.system(size: chipFont, weight: .bold, design: .rounded))
+                            .foregroundStyle(FlatTheme.badgeText)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(.horizontal, 4).padding(.vertical, 1)
+                            .background(Capsule().fill(FlatTheme.chipGold))
+                            .id("seat-chip-\(player.chips)")
+                            .transition(.scale(scale: 0.8).combined(with: .opacity))
+                            .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                       value: player.chips)
+                    }
 
-                // 下排：左=两张手牌（并列微间距），右=下注
-                HStack(spacing: cardSize.width * 0.12) {
+                    // 下排：左=两张手牌（并列微间距），右=下注
                     HStack(spacing: cardSize.width * 0.12) {
-                        ForEach(0..<2, id: \.self) { idx in
-                            if (reveal || player.isHuman), idx < player.hand.count {
-                                PokerCardView(card: player.hand[idx], size: cardSize)
-                            } else {
-                                PokerCardBack(size: cardSize)
+                        HStack(spacing: cardSize.width * 0.12) {
+                            ForEach(0..<2, id: \.self) { idx in
+                                if (reveal || player.isHuman), idx < player.hand.count {
+                                    PokerCardView(card: player.hand[idx], size: cardSize)
+                                } else {
+                                    PokerCardBack(size: cardSize)
+                                }
                             }
                         }
-                    }
-                    .transition(.scale(scale: 0.85).combined(with: .opacity))
-                    .animation(.spring(response: 0.32, dampingFraction: 0.85),
-                               value: reveal)
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                        .animation(.spring(response: 0.32, dampingFraction: 0.85),
+                                   value: reveal)
 
-                    Spacer(minLength: 0)
-                    if let bet = betText {
-                        Text(bet)
-                            .font(.system(size: betFont, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                            .padding(.horizontal, 4).padding(.vertical, 0.5)
-                            .background(Capsule().fill(FlatTheme.betPillBg))
-                            .id("seat-bet-\(bet)")
-                            .transition(.scale(scale: 0.85).combined(with: .opacity))
-                            .animation(.spring(response: 0.30, dampingFraction: 0.8),
-                                       value: bet)
+                        Spacer(minLength: 0)
+                        if let bet = betText {
+                            Text(bet)
+                                .font(.system(size: betFont, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                                .padding(.horizontal, 4).padding(.vertical, 0.5)
+                                .background(Capsule().fill(FlatTheme.betPillBg))
+                                .id("seat-bet-\(bet)")
+                                .transition(.scale(scale: 0.85).combined(with: .opacity))
+                                .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                           value: bet)
+                        }
                     }
                 }
+                .padding(EdgeInsets(top: seatH * 0.08, leading: 6, bottom: seatH * 0.06, trailing: 6))
+                .frame(width: seatW, height: seatH, alignment: .center)
             }
-            .padding(EdgeInsets(top: seatH * 0.08, leading: 6, bottom: seatH * 0.06, trailing: 6))
-            .frame(width: seatW, height: seatH, alignment: .center)
+            .opacity(player.folded ? 0.5 : 1.0)
 
-            // 弃牌 / 全押 状态
-            if player.folded {
-                Text("弃牌")
-                    .font(.system(size: betFont, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 4).padding(.vertical, 1)
-                    .background(Capsule().fill(FlatTheme.foldText))
-                    .position(x: 0, y: 0)
-            } else if player.isAllIn {
-                Text("ALL IN")
-                    .font(.system(size: betFont, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 4).padding(.vertical, 1)
-                    .background(Capsule().fill(FlatTheme.foldText))
-                    .position(x: 0, y: 0)
+            // 大小盲注 + 状态（弃牌 / 全押 / 赢）统一置于发牌区域正上方居中：
+            // 颜色编码让大小盲注一眼可辨，弃牌等状态清晰对应到具体玩家。
+            // 位置：座位水平正中（seatW/2）、垂直紧贴座位上沿（让徽标压在牌面上方），
+            // 确保一眼就能对应到是哪个玩家的状态。
+            VStack(spacing: 2) {
+                if let blind = blindText {
+                    Text(blind)
+                        .font(.system(size: max(betFont * 1.05, 11), weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6).padding(.vertical, 1.5)
+                        .background(Capsule().fill(blindColor(for: blind)))
+                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                }
+                if let status = statusText {
+                    // 弃牌状态字号略大、底色更深，确保一眼可辨是哪个玩家弃牌。
+                    let isFold = (status == "弃牌")
+                    Text(status)
+                        .font(.system(size: max(betFont * (isFold ? 1.10 : 0.95), isFold ? 12 : 10),
+                                      weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, isFold ? 7 : 5).padding(.vertical, 1.5)
+                        .background(Capsule().fill(statusColor))
+                        .shadow(color: .black.opacity(0.40), radius: 2, y: 0.8)
+                }
             }
+            // 放到座位正上方居中：用 offset 相对于 ZStack 中心向上偏移，
+            // 使徽标底边紧贴座位顶边（seatH/2 到顶边 + 徽标自身约 seatH*0.3 的高度）。
+            .offset(x: 0, y: -seatH * 0.5 - seatH * 0.18)
         }
         .frame(width: seatW, height: seatH)
-        .opacity(player.folded ? 0.45 : 1.0)
         .position(center)
     }
 }
@@ -749,12 +884,6 @@ fileprivate extension Color {
 // MARK: - 设计令牌（对齐 Ardot 设计稿「德州扑克 iOS 大号小组件 322」）
 
 private enum FlatTheme {
-    // 牌桌：深绿毡 + 中心径向高光
-    static let widgetFelt    = Color(hex: 0x162D25)
-    static let feltGreen     = Color(hex: 0x1A4A2C)
-    static let feltBorder    = Color(hex: 0x2C613C)
-    static let feltHighlight = Color(hex: 0x254A3C)
-
     // 牌面
     static let cardFace      = Color(hex: 0xFFFFFF)
     static let cardBorder    = Color(hex: 0xE2E8F0)
@@ -771,9 +900,12 @@ private enum FlatTheme {
     static let potBg         = Color(hex: 0x040B09)
     static let potText       = Color(hex: 0xF9D849)
 
-    // 座位
-    static let seatBg        = Color(hex: 0x132821)
-    static let seatBorder    = Color.white.opacity(0.14)
+    // 座位（绿色调半透明：与统一纯绿背景同色系，整屏无白色块、无渐变观感）
+    static let seatBg        = Color(hex: 0x1E7E4E).opacity(0.55)
+    // 大小盲注徽标底色（颜色编码：小盲亮蓝 / 大盲亮粉红，一眼分辨）
+    static let sbBg          = Color(hex: 0x38BDF8)
+    static let bbBg          = Color(hex: 0xFB7185)
+    static let seatBorder    = Color(hex: 0x3DA06A).opacity(0.6)
     static let seatText      = Color(hex: 0xE0E6E2)
     static let betPillBg     = Color.black.opacity(0.55)
     static let waitText      = Color(hex: 0x8FA39A)
