@@ -616,6 +616,10 @@ fileprivate struct SeatNode: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, 4).padding(.vertical, 1)
                         .background(Capsule().fill(FlatTheme.chipGold))
+                        .id("seat-chip-\(player.chips)")
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                        .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                   value: player.chips)
                     if isHumanTurn && player.isHuman {
                         // 人类轮到行动：金色描边「待行动」徽标（设计稿）
                         Text("待行动")
@@ -632,6 +636,10 @@ fileprivate struct SeatNode: View {
                             .lineLimit(1).minimumScaleFactor(0.6)
                             .padding(.horizontal, 4).padding(.vertical, 0.5)
                             .background(Capsule().fill(FlatTheme.betPillBg))
+                            .id("seat-bet-\(bet)")
+                            .transition(.scale(scale: 0.85).combined(with: .opacity))
+                            .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                       value: bet)
                     }
                 }
             }
@@ -709,10 +717,11 @@ fileprivate struct CommunityView: View {
                     }
                 }
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
+                .animation(.spring(response: 0.32, dampingFraction: 0.85)
+                            .delay(Double(i) * 0.06),
+                           value: cards.count)
             }
         }
-        .animation(.spring(response: 0.32, dampingFraction: 0.85),
-                   value: cards.count)
     }
 }
 
