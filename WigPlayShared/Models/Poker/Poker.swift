@@ -61,10 +61,7 @@ public struct PokerTemplate: WidgetGameTemplate {
     }
 }
 
-/// 座位身份徽标：仅庄家显示「D」小圆章（盲注信息改由下注药丸以 SB/BB 标注）。
-fileprivate func pokerBadge(for i: Int, in game: PokerGame) -> String? {
-    return i == game.dealerIndex ? "D" : nil
-}
+/// 庄家位置由座位金色描边（SeatNode 的 isDealer）标识；身份标签统一为「你」/ A~E 圆形章。
 
 /// 下注药丸文案：显示本轮回合下注额（盲注角色由专门的 blindLabel 单独高亮）。
 fileprivate func betLabel(for i: Int, in game: PokerGame) -> String? {
@@ -88,9 +85,10 @@ fileprivate func blindColor(for text: String) -> Color {
 
 /// 把筹码数字格式化为设计稿样式（1.5k / 980）。
 fileprivate func formatChips(_ n: Int) -> String {
-    if n >= 1000 {
+    // 完整显示四位数筹码（如 9800）；仅当达到五位数（≥10000）才缩写为 k。
+    if n >= 10000 {
         let v = Double(n) / 1000.0
-        return v >= 10 ? "\(Int(v))k" : String(format: "%.1fk", v)
+        return v >= 100 ? "\(Int(v))k" : String(format: "%.1fk", v)
     }
     return "\(n)"
 }
@@ -146,7 +144,7 @@ private struct PokerLargeBoard: View {
         let commCardH = commCardW * 1.42
 
         let chipFont = u * 0.031
-        let betFont  = u * 0.026
+        let betFont  = u * 0.030
         let potFont  = u * 0.050
         let stageFont = u * 0.038
         let btnFont  = u * 0.038
@@ -155,8 +153,8 @@ private struct PokerLargeBoard: View {
         let cy = H / 2
 
         // 座位尺寸：所有 6 名玩家（含人类）统一为 78×58 @322，发牌区域尺寸完全一致。
-        let seatW      = handCardW * 2 + u * 0.124      // ≈78@322
-        let seatH      = handCardH + u * 0.096           // ≈58@322
+        let seatW      = handCardW * 2 + u * 0.150      // ≈87@322（更宽，容纳四位下注）
+        let seatH      = handCardH + u * 0.112           // ≈62@322（更高，容纳四位下注药丸）
 
         // 6 个屏幕锚点（椭圆牌桌环，对齐设计稿）：
         // 0=顶中(庄家) 1=右上 2=右下 3=底中(你) 4=左下 5=左上
@@ -196,7 +194,7 @@ private struct PokerLargeBoard: View {
                          seatW: seatW, seatH: seatH,
                          cardSize: CGSize(width: handCardW, height: handCardH),
                          chipFont: chipFont, betFont: betFont,
-                         badge: pokerBadge(for: i, in: game),
+                         isDealer: i == game.dealerIndex,
                          betText: betLabel(for: i, in: game),
                          blindText: blindLabel(for: i, in: game),
                          isWinner: game.winnerIndices.contains(i),
@@ -327,7 +325,7 @@ private struct PokerMediumBoard: View {
         let u = min(W, H)
 
         let chipFont = u * 0.037
-        let betFont  = u * 0.033
+        let betFont  = u * 0.038
         let potFont  = u * 0.050
         let btnFont  = u * 0.042
         let nameFont = u * 0.044
@@ -338,8 +336,8 @@ private struct PokerMediumBoard: View {
         let commCardH = commCardW * 1.42
 
         // 紧凑座位（适配新 SeatNode 两行布局：身份+筹码 / 手牌+下注）
-        let seatW = max(cardW * 2 + 22, 58)
-        let seatH = cardH + 24
+        let seatW = max(cardW * 2 + 24, 60)
+        let seatH = cardH + 28
         let rx = max((fieldW / 2 - pad - seatW / 2) / 0.86, seatW * 0.6)
         let ry = max(fieldH / 2 - pad - seatH / 2, seatH * 0.6)
 
@@ -394,7 +392,7 @@ private struct PokerMediumBoard: View {
                          seatW: seatW, seatH: seatH,
                          cardSize: CGSize(width: cardW, height: cardH),
                          chipFont: chipFont, betFont: betFont,
-                         badge: pokerBadge(for: i, in: game),
+                         isDealer: i == game.dealerIndex,
                          betText: betLabel(for: i, in: game),
                          blindText: blindLabel(for: i, in: game),
                          isWinner: game.winnerIndices.contains(i),
@@ -623,7 +621,7 @@ fileprivate struct SeatNode: View {
     let cardSize: CGSize
     let chipFont: CGFloat
     let betFont: CGFloat
-    let badge: String?
+    let isDealer: Bool
     let betText: String?
     let blindText: String?
     let isWinner: Bool
@@ -644,27 +642,21 @@ fileprivate struct SeatNode: View {
         return FlatTheme.foldText
     }
 
-    // 左上角身份标识：庄家章 / 你（电脑玩家不显示绿橙蓝紫文字名，仅靠半透明底色区分）
-    private var identityMark: some View {
-        Group {
-            if let badge {
-                // 庄家章：中性深色圆点 + 白字，不用玩家专属色
-                Text(badge)
-                    .font(.system(size: chipFont * 0.9, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(3)
-                    .background(Circle().fill(Color.black.opacity(0.55)))
-            } else if player.isHuman {
-                Text("你")
-                    .font(.system(size: chipFont * 0.95, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(Capsule().fill(identity))
-            } else {
-                // 电脑玩家：不显示文字标签，仅以半透明底色区分
-                EmptyView()
-            }
-        }
+    /// 左上角圆形身份标签文案：人类为「你」，电脑玩家依次为 A~E（按座位索引 1..5）。
+    /// 所有 6 名玩家的座位底部颜色（seatBg）保持统一，身份仅靠该圆形章区分。
+    private var idLabel: String {
+        if player.isHuman { return "你" }
+        // AI 玩家索引 1..5 → A..E
+        return String(Character(UnicodeScalar(64 + index)!))
+    }
+
+    private var idBadge: some View {
+        Text(idLabel)
+            .font(.system(size: chipFont * 0.95, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: chipFont * 2.0, height: chipFont * 2.0)
+            .background(Circle().fill(identity))
+            .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1))
     }
 
     var body: some View {
@@ -675,18 +667,24 @@ fileprivate struct SeatNode: View {
                 RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
                     .fill(FlatTheme.seatBg)
                     .frame(width: seatW, height: seatH)
+                    // 庄家金色描边：一眼识别庄家位置（与小盲/大盲盲注徽标互不冲突）
+                    .overlay(
+                        RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                            .stroke(FlatTheme.chipGold, lineWidth: 2)
+                            .opacity(isDealer ? 1 : 0)
+                    )
 
                 // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
                 VStack(spacing: seatH * 0.12) {
-                    // 上排：左=身份（庄家D章 / 你 / 名字），右=金色筹码
+                    // 上排：左=圆形身份章（你 / A~E），右=金色筹码
                     HStack(spacing: 3) {
-                        identityMark
+                        idBadge
                         Spacer(minLength: 0)
                         Text(formatChips(player.chips))
                             .font(.system(size: chipFont, weight: .bold, design: .rounded))
                             .foregroundStyle(FlatTheme.badgeText)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .padding(.horizontal, 4).padding(.vertical, 1)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .padding(.horizontal, 6).padding(.vertical, 1.5)
                             .background(Capsule().fill(FlatTheme.chipGold))
                             .id("seat-chip-\(player.chips)")
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -714,8 +712,8 @@ fileprivate struct SeatNode: View {
                             Text(bet)
                                 .font(.system(size: betFont, weight: .bold, design: .rounded))
                                 .foregroundStyle(.white)
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                                .padding(.horizontal, 4).padding(.vertical, 0.5)
+                                .lineLimit(1).minimumScaleFactor(0.55)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Capsule().fill(FlatTheme.betPillBg))
                                 .id("seat-bet-\(bet)")
                                 .transition(.scale(scale: 0.85).combined(with: .opacity))
