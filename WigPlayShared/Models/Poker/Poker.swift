@@ -137,11 +137,11 @@ private struct PokerLargeBoard: View {
         let commCardW = min(u * 0.074, 26)
         let commCardH = commCardW * 1.42
 
-        let chipFont = u * 0.028
-        let betFont  = u * 0.024
-        let potFont  = u * 0.046
-        let stageFont = u * 0.034
-        let btnFont  = u * 0.034
+        let chipFont = u * 0.031
+        let betFont  = u * 0.026
+        let potFont  = u * 0.050
+        let stageFont = u * 0.038
+        let btnFont  = u * 0.038
 
         let cx = W / 2
         let cy = H / 2
@@ -165,9 +165,7 @@ private struct PokerLargeBoard: View {
         // 玩家→锚点：人类固定底中，其余 5 名 AI 沿椭圆环铺开。
         let seatCenters = pokerSeatCenters(in: game, anchors: anchors)
 
-        // 牌桌椭圆台面：略小于座位环，使座位恰好坐落在台面边缘（设计稿牌桌隐喻）。
-        let tableRX = W * 0.33
-        let tableRY = H * 0.33
+
 
         let sText = stageText(for: game.stage)
         let isHumanTurn = game.currentPlayerIndex == 0
@@ -175,39 +173,10 @@ private struct PokerLargeBoard: View {
             && !game.players[0].isAllIn
             && game.stage != .handover
         let toCall = game.toCall(for: 0)
-        let statusText = isHumanTurn ? "行动"
-            : (game.stage == .handover ? "摊牌" : "等待中…")
-        let statusColor: Color = isHumanTurn ? FlatTheme.chipGold
-            : (game.stage == .handover ? FlatTheme.chipGold : FlatTheme.seatBg)
 
         ZStack {
-            // 牌桌底色 + 中心径向高光
-            FlatTheme.widgetFelt
-            RadialGradient(
-                colors: [FlatTheme.feltHighlight.opacity(0.95),
-                         FlatTheme.feltHighlight.opacity(0.0)],
-                center: .center,
-                startRadius: 0,
-                endRadius: u * 0.40
-            )
-
-            // 牌桌椭圆台面 + 描边，强化「牌桌」隐喻（呼应 medium 设计）
-            Ellipse()
-                .fill(FlatTheme.feltGreen)
-                .frame(width: tableRX * 2, height: tableRY * 2)
-                .position(x: cx, y: cy)
-            Ellipse()
-                .stroke(FlatTheme.feltBorder, lineWidth: 2.5)
-                .frame(width: tableRX * 2, height: tableRY * 2)
-                .position(x: cx, y: cy)
-
-            // 边缘暗角，增强纵深感
-            RadialGradient(
-                colors: [Color.clear, Color.black.opacity(0.35)],
-                center: .center,
-                startRadius: u * 0.28,
-                endRadius: u * 0.55
-            )
+            // 统一背景：与小程序 widgetBackground 完全一致（去掉对比色牌桌与暗角）
+            PokerTemplate.widgetBackground
 
             // 6 个边缘座位
             ForEach(0..<6, id: \.self) { i in
@@ -249,14 +218,6 @@ private struct PokerLargeBoard: View {
                               cardSize: CGSize(width: commCardW, height: commCardH))
             }
             .position(x: cx, y: cy)
-
-            // 顶部居中状态徽标（行动 / 摊牌 / 等待），还原设计稿「行动」金色胶囊
-            Text(statusText)
-                .font(.system(size: stageFont * 1.05, weight: .bold, design: .rounded))
-                .foregroundStyle(isHumanTurn ? FlatTheme.badgeText : FlatTheme.seatText)
-                .padding(.horizontal, 10).padding(.vertical, 3)
-                .background(Capsule().fill(statusColor))
-                .position(x: cx, y: max(H * 0.06, 14))
 
             // 四角操作按钮
             if game.stage == .handover {
@@ -333,11 +294,11 @@ private struct PokerMediumBoard: View {
         let cy = fieldTop + fieldH / 2
         let u = min(W, H)
 
-        let chipFont = u * 0.034
-        let betFont  = u * 0.030
-        let potFont  = u * 0.046
-        let btnFont  = u * 0.038
-        let nameFont = u * 0.040
+        let chipFont = u * 0.037
+        let betFont  = u * 0.033
+        let potFont  = u * 0.050
+        let btnFont  = u * 0.042
+        let nameFont = u * 0.044
 
         let cardW = min(u * 0.060, 26)
         let cardH = cardW * 1.42
@@ -349,9 +310,6 @@ private struct PokerMediumBoard: View {
         let seatH = cardH + 24
         let rx = max((fieldW / 2 - pad - seatW / 2) / 0.86, seatW * 0.6)
         let ry = max(fieldH / 2 - pad - seatH / 2, seatH * 0.6)
-        let gap = min(u * 0.02, 10)
-        let tableRX = max(rx - seatW / 2 - gap, commCardW * 2.6)
-        let tableRY = max(ry - seatH / 2 - gap, commCardH * 1.1)
 
         let dx = rx * 0.86
         let dy = ry * 0.5
@@ -364,16 +322,8 @@ private struct PokerMediumBoard: View {
         let seatCenters = [c0, c1, c2, c3, c4, c5]
 
         ZStack {
-            FlatTheme.widgetFelt
-            // 椭圆牌桌 + 描边（沿用原 medium 视觉）
-            Ellipse()
-                .fill(FlatTheme.feltGreen)
-                .frame(width: tableRX * 2, height: tableRY * 2)
-                .position(x: cx, y: cy)
-            Ellipse()
-                .stroke(FlatTheme.feltBorder, lineWidth: 3)
-                .frame(width: tableRX * 2, height: tableRY * 2)
-                .position(x: cx, y: cy)
+            // 统一背景：与小程序 widgetBackground 完全一致
+            PokerTemplate.widgetBackground
 
             CommunityView(cards: game.community,
                           cardSize: CGSize(width: commCardW, height: commCardH))
@@ -447,7 +397,7 @@ private struct ControlBar: View {
         let cyBar = canvasH - controlH / 2
         ZStack {
             Rectangle()
-                .fill(FlatTheme.seatBg)
+                .fill(PokerTemplate.widgetBackground)
                 .frame(width: canvasW, height: controlH)
                 .position(x: canvasW / 2, y: cyBar)
                 .overlay(alignment: .top) {
@@ -564,7 +514,7 @@ private struct CornerActionButton: View {
     }
 }
 
-// MARK: - 紧凑座位卡（左：手牌；右：金色筹码 + 下注/待行动；庄家章 + 你标签 + 金环）
+// MARK: - 紧凑座位卡（左：手牌；右：金色筹码 + 下注；庄家章 + 你标签）
 
 fileprivate struct SeatNode: View {
     let player: PokerPlayer
@@ -583,15 +533,16 @@ fileprivate struct SeatNode: View {
 
     private var identity: Color { Color(hex: UInt32(player.seatHex)) }
 
-    // 左上角身份标识：庄家章 / 你 / 名字（还原设计稿座位左上信息）
+    // 左上角身份标识：庄家章 / 你（电脑玩家不显示绿橙蓝紫文字名，仅靠半透明底色区分）
     private var identityMark: some View {
         Group {
             if let badge {
+                // 庄家章：中性深色圆点 + 白字，不用玩家专属色
                 Text(badge)
                     .font(.system(size: chipFont * 0.9, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(3)
-                    .background(Circle().fill(identity))
+                    .background(Circle().fill(Color.black.opacity(0.55)))
             } else if player.isHuman {
                 Text("你")
                     .font(.system(size: chipFont * 0.95, weight: .bold, design: .rounded))
@@ -599,10 +550,8 @@ fileprivate struct SeatNode: View {
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(Capsule().fill(identity))
             } else {
-                Text(player.name)
-                    .font(.system(size: chipFont * 0.95, weight: .medium, design: .rounded))
-                    .foregroundStyle(FlatTheme.seatText)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                // 电脑玩家：不显示文字标签，仅以半透明底色区分
+                EmptyView()
             }
         }
     }
@@ -613,13 +562,8 @@ fileprivate struct SeatNode: View {
             RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
                 .fill(identity.opacity(player.isHuman ? 0.22 : 0.12))
                 .frame(width: seatW, height: seatH)
-            if player.isHuman {
-                RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                    .stroke(FlatTheme.chipGold, lineWidth: 1.5)
-                    .frame(width: seatW, height: seatH)
-            }
 
-            // 2×2 网格（还原设计稿：上排=身份 + 筹码，下排=手牌 + 下注/待行动）
+            // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
             VStack(spacing: seatH * 0.12) {
                 // 上排：左=身份（庄家D章 / 你 / 名字），右=金色筹码
                 HStack(spacing: 3) {
@@ -637,7 +581,7 @@ fileprivate struct SeatNode: View {
                                    value: player.chips)
                 }
 
-                // 下排：左=两张手牌（并列微间距，还原设计稿），右=下注 / 待行动
+                // 下排：左=两张手牌（并列微间距），右=下注
                 HStack(spacing: cardSize.width * 0.12) {
                     HStack(spacing: cardSize.width * 0.12) {
                         ForEach(0..<2, id: \.self) { idx in
@@ -653,16 +597,7 @@ fileprivate struct SeatNode: View {
                                value: reveal)
 
                     Spacer(minLength: 0)
-                    if isHumanTurn && player.isHuman {
-                        // 人类轮到行动：金色描边「待行动」徽标（设计稿）
-                        Text("待行动")
-                            .font(.system(size: betFont, weight: .bold, design: .rounded))
-                            .foregroundStyle(FlatTheme.badgeText)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                            .padding(.horizontal, 4).padding(.vertical, 0.5)
-                            .background(Capsule().fill(FlatTheme.chipGold))
-                            .overlay(Capsule().stroke(FlatTheme.chipGold, lineWidth: 1.5))
-                    } else if let bet = betText {
+                    if let bet = betText {
                         Text(bet)
                             .font(.system(size: betFont, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
@@ -678,15 +613,6 @@ fileprivate struct SeatNode: View {
             }
             .padding(EdgeInsets(top: seatH * 0.08, leading: 6, bottom: seatH * 0.06, trailing: 6))
             .frame(width: seatW, height: seatH, alignment: .center)
-
-            // 当前行动者金环 + 光晕
-            if isCurrent && !player.folded {
-                RoundedRectangle(cornerRadius: FlatTheme.seatR + 2, style: .continuous)
-                    .stroke(FlatTheme.chipGold, lineWidth: 1.6)
-                    .frame(width: seatW + 4, height: seatH + 4)
-                    .shadow(color: FlatTheme.chipGold.opacity(0.85), radius: 6, x: 0, y: 0)
-                    .position(x: 0, y: 0)
-            }
 
             // 弃牌 / 全押 状态
             if player.folded {
