@@ -125,7 +125,7 @@ private struct PokerLargeBoard: View {
     let game: PokerGame
     let kind: String
     let W, H: CGFloat
-
+ 
     var body: some View {
         let u = min(W, H)
         let pad: CGFloat = 8
