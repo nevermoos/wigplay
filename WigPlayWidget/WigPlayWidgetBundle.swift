@@ -2,24 +2,189 @@ import WidgetKit
 import SwiftUI
 import ActivityKit
 
-/// 构造一个占位用的空灵动岛（DynamicIsland）。
-///
-/// 注意：此 SDK 的 `DynamicIsland.init` 没有无参版本，必须提供
-/// `expanded` / `compactLeading` / `compactTrailing` / `minimal` 四个区域，
-/// 且 `DynamicIsland` 结构体本身并非泛型，故可在此擦除为具体 `DynamicIsland` 类型复用。
+/// 通用灵动岛构造器：compact / minimal / expanded 三态共用传入的视图。
 @available(iOS 16.1, *)
-private func wdkEmptyDynamicIsland() -> DynamicIsland {
+private func wdkIsland<L: View, T: View, M: View, E: View>(
+    leading: @escaping () -> L,
+    trailing: @escaping () -> T,
+    minimal: @escaping () -> M,
+    expanded: @escaping () -> E
+) -> DynamicIsland {
     DynamicIsland {
-        DynamicIslandExpandedRegion(.leading) { EmptyView() }
-        DynamicIslandExpandedRegion(.trailing) { EmptyView() }
-        DynamicIslandExpandedRegion(.bottom) { EmptyView() }
-    } compactLeading: {
-        EmptyView()
-    } compactTrailing: {
-        EmptyView()
-    } minimal: {
-        EmptyView()
-    }
+        DynamicIslandExpandedRegion(.leading) { leading() }
+        DynamicIslandExpandedRegion(.trailing) { trailing() }
+        DynamicIslandExpandedRegion(.bottom) { expanded() }
+    } compactLeading: { leading() }
+      compactTrailing: { trailing() }
+      minimal: { minimal() }
+}
+
+// MARK: - 各实时活动的灵动岛 UI
+
+@available(iOS 16.1, *)
+private func deliveryIsland(_ c: ActivityViewContext<DeliveryActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "bicycle").foregroundColor(.red) },
+        trailing: { Text("\(Int(c.state.progress * 100))%").font(.caption2.bold()) },
+        minimal: { Image(systemName: "bicycle").foregroundColor(.red) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("外卖配送 · \(c.attributes.courierName)").font(.headline)
+                Text("当前：\(c.state.currentLocation) · 预计 \(c.state.estimatedDelivery, style: .time)")
+                    .font(.subheadline).foregroundColor(.secondary)
+                ProgressView(value: c.state.progress).tint(.red)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func rideIsland(_ c: ActivityViewContext<RideActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "car.fill").foregroundColor(.blue) },
+        trailing: { Text("\(Int(c.state.eta.timeIntervalSinceNow / 60))分").font(.caption2.bold()) },
+        minimal: { Image(systemName: "car.fill").foregroundColor(.blue) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(c.state.driverName) · \(c.state.vehicleInfo)").font(.headline)
+                Text("距离 \(String(format: "%.1f", c.state.distance)) km · 预计 \(c.state.eta, style: .time)")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func sportsIsland(_ c: ActivityViewContext<SportsActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Text(c.state.homeScore.description).font(.caption2.bold()) },
+        trailing: { Text(c.state.awayScore.description).font(.caption2.bold()) },
+        minimal: { Image(systemName: "sportscourt.fill").foregroundColor(.orange) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(c.attributes.homeTeam) \(c.state.homeScore) : \(c.state.awayScore) \(c.attributes.awayTeam)")
+                    .font(.headline)
+                Text("第 \(c.state.currentQuarter) 节 · 剩余 \(c.state.timeRemaining) 秒")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func timerIsland(_ c: ActivityViewContext<TimerActivityAttributes>) -> DynamicIsland {
+    let remain = Int(c.state.remainingTime)
+    let mm = remain / 60, ss = remain % 60
+    return wdkIsland(
+        leading: { Image(systemName: "timer").foregroundColor(.purple) },
+        trailing: { Text(String(format: "%d:%02d", mm, ss)).font(.caption2.bold()) },
+        minimal: { Image(systemName: "timer").foregroundColor(.purple) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.attributes.timerName).font(.headline)
+                Text("剩余 \(String(format: "%d:%02d", mm, ss))\(c.state.isPaused ? " · 已暂停" : "")")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func workoutIsland(_ c: ActivityViewContext<WorkoutActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "heart.fill").foregroundColor(.pink) },
+        trailing: { Text("\(c.state.heartRate)").font(.caption2.bold()) },
+        minimal: { Image(systemName: "figure.run").foregroundColor(.pink) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.attributes.workoutType).font(.headline)
+                Text("心率 \(c.state.heartRate) · 消耗 \(c.state.caloriesBurned) kcal · \(Int(c.state.elapsedTime)/60) 分")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func nowPlayingIsland(_ c: ActivityViewContext<NowPlayingActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "music.note").foregroundColor(.indigo) },
+        trailing: { Image(systemName: c.state.isPlaying ? "play.fill" : "pause.fill").foregroundColor(.indigo) },
+        minimal: { Image(systemName: "music.note").foregroundColor(.indigo) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.state.title).font(.headline)
+                Text(c.state.artist).font(.subheadline).foregroundColor(.secondary)
+                ProgressView(value: c.state.progress / 100.0).tint(.indigo)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func flightIsland(_ c: ActivityViewContext<FlightActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "airplane").foregroundColor(.teal) },
+        trailing: { Text(c.state.gate).font(.caption2.bold()) },
+        minimal: { Image(systemName: "airplane").foregroundColor(.teal) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(c.attributes.flightNumber) → \(c.attributes.destination)").font(.headline)
+                Text("登机口 \(c.state.gate) · \(c.state.status) · \(c.state.departureTime, style: .time)")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func parkingIsland(_ c: ActivityViewContext<ParkingActivityAttributes>) -> DynamicIsland {
+    let remain = Int(c.state.remainingTime)
+    let mm = remain / 60, ss = remain % 60
+    return wdkIsland(
+        leading: { Text("P").font(.caption2.bold()).foregroundColor(.brown) },
+        trailing: { Text(String(format: "%d:%02d", mm, ss)).font(.caption2.bold()) },
+        minimal: { Text("P").font(.caption2.bold()).foregroundColor(.brown) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.attributes.lotName).font(.headline)
+                Text("车位 \(c.state.spotId) · 楼层 \(c.state.level) · 剩余 \(String(format: "%d:%02d", mm, ss))")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func orderIsland(_ c: ActivityViewContext<OrderActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "bag.fill").foregroundColor(.green) },
+        trailing: { Text(c.state.status).font(.caption2.bold()) },
+        minimal: { Image(systemName: "bag.fill").foregroundColor(.green) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.attributes.restaurantName).font(.headline)
+                Text("\(c.state.itemCount) 件商品 · \(c.state.status)")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
+}
+
+@available(iOS 16.1, *)
+private func meetingIsland(_ c: ActivityViewContext<MeetingActivityAttributes>) -> DynamicIsland {
+    return wdkIsland(
+        leading: { Image(systemName: "person.2.fill").foregroundColor(.cyan) },
+        trailing: { Text("\(c.state.participantCount)").font(.caption2.bold()) },
+        minimal: { Image(systemName: "person.2.fill").foregroundColor(.cyan) },
+        expanded: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.attributes.meetingTitle).font(.headline)
+                Text("组织者 \(c.attributes.organizerName) · \(c.state.participantCount) 人参与")
+                    .font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    )
 }
 
 /// 将 `ActivityConfiguration` 包装为可注册进 `WidgetBundle` 的 `Widget`。
@@ -33,7 +198,13 @@ private func wdkEmptyDynamicIsland() -> DynamicIsland {
 private struct WDKLiveActivityWidget<Attributes: ActivityAttributes>: Widget {
     var attributesType: Attributes.Type = Attributes.self
     var content: (ActivityViewContext<Attributes>) -> AnyView = { _ in AnyView(EmptyView()) }
-    var makeIsland: (ActivityViewContext<Attributes>) -> DynamicIsland = { _ in wdkEmptyDynamicIsland() }
+    var makeIsland: (ActivityViewContext<Attributes>) -> DynamicIsland = { _ in
+        DynamicIsland {
+            DynamicIslandExpandedRegion(.leading) { EmptyView() }
+            DynamicIslandExpandedRegion(.trailing) { EmptyView() }
+            DynamicIslandExpandedRegion(.bottom) { EmptyView() }
+        } compactLeading: { EmptyView() } compactTrailing: { EmptyView() } minimal: { EmptyView() }
+    }
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: attributesType) { content($0) } dynamicIsland: { makeIsland($0) }
@@ -58,24 +229,13 @@ struct WigPlayWidgetBundle: WidgetBundle {
 
     @WidgetBundleBuilder
     var body: some Widget {
-        WDKGameBundle().body
-        WDKTemplateBundle().body
-        WDKChartBundle().body
-        WDKLockScreenBundleA().body
-        WDKLockScreenBundleB().body
-        WDKStandByBundle().body
-        WDKGalleryBundle().body
-        WDKLiveActivityBundle().body
-    }
-}
+        // 本工程使用 Xcode 26 的 WidgetBundleBuilder，其 buildBlock 为可变参数
+        // （repeat each C），可直接平铺任意多个组件，不存在「单 Bundle 最多 10 个」
+        // 的编译上限。此处把所有已实现的组件作为顶层 buildExpression 平铺列出，
+        // 确保每个组件都被 WidgetKit 单独注册，桌面上全部可选。
 
-// MARK: - wigplay 自有模板（扑克）+ 交互式小组件（9）
-
-private struct WDKGameBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 自有模板（扑克）+ 交互式小组件（9）
         WigPlayWidget()
-
         InteractiveToggleWidgetConfig()
         InteractiveCounterWidgetConfig()
         InteractiveTaskListWidgetConfig()
@@ -84,14 +244,8 @@ private struct WDKGameBundle: WidgetBundle {
         InteractiveHabitWidgetConfig()
         InteractiveRatingWidgetConfig()
         InteractiveWaterWidgetConfig()
-    }
-}
 
-// MARK: - 模板静态小组件（10）
-
-private struct WDKTemplateBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 模板静态小组件（10）
         WDKWidget(kind: "com.wigplay.widget.wdk.weather", displayName: "天气", description: "当前天气状况", supportedFamilies: [.systemSmall, .systemMedium, .systemLarge]) {
             AnyView(WeatherContentView(weatherData: .sample, customization: .weather))
         }
@@ -122,14 +276,8 @@ private struct WDKTemplateBundle: WidgetBundle {
         WDKWidget(kind: "com.wigplay.widget.wdk.travel", displayName: "出行", description: "行程与航班", supportedFamilies: [.systemSmall, .systemMedium, .systemLarge]) {
             AnyView(TravelContentView(travelData: .sample, customization: .travel))
         }
-    }
-}
 
-// MARK: - 图表小组件（9）
-
-private struct WDKChartBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 图表小组件（9）
         WDKWidget(kind: "com.wigplay.widget.wdk.bar", displayName: "柱状图", description: "柱状图表", supportedFamilies: [.systemSmall, .systemMedium]) {
             AnyView(WidgetBarChart(data: WDKSampleData.bar(), title: "周活跃", color: .blue))
         }
@@ -157,14 +305,8 @@ private struct WDKChartBundle: WidgetBundle {
         WDKWidget(kind: "com.wigplay.widget.wdk.activity", displayName: "活动图", description: "本周活动", supportedFamilies: [.systemSmall, .systemMedium]) {
             AnyView(WidgetActivityChart(weeklyData: WDKSampleData.weekly(), title: "本周"))
         }
-    }
-}
 
-// MARK: - 锁屏小组件 A（10）
-
-private struct WDKLockScreenBundleA: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 锁屏小组件 A（10）
         WDKWidget(kind: "com.wigplay.widget.wdk.ls.circularprogress", displayName: "锁屏·圆环进度", description: "环形进度", supportedFamilies: [.accessoryCircular]) {
             AnyView(CircularProgressWidget(progress: 0.7, icon: "star.fill", color: .blue))
         }
@@ -195,14 +337,8 @@ private struct WDKLockScreenBundleA: WidgetBundle {
         WDKWidget(kind: "com.wigplay.widget.wdk.ls.inlinestats", displayName: "锁屏·内联统计", description: "行内指标", supportedFamilies: [.accessoryInline]) {
             AnyView(InlineStatsWidget(primary: "8.4k", secondary: "步数"))
         }
-    }
-}
 
-// MARK: - 锁屏小组件 B（5）
-
-private struct WDKLockScreenBundleB: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 锁屏小组件 B（5）
         WDKWidget(kind: "com.wigplay.widget.wdk.ls.battery", displayName: "锁屏·电量", description: "电量状态", supportedFamilies: [.accessoryCircular, .accessoryRectangular, .accessoryInline]) {
             AnyView(WDKLockBatteryView())
         }
@@ -218,14 +354,8 @@ private struct WDKLockScreenBundleB: WidgetBundle {
         WDKWidget(kind: "com.wigplay.widget.wdk.ls.quickaction", displayName: "锁屏·快捷操作", description: "快捷操作", supportedFamilies: [.accessoryCircular, .accessoryRectangular, .accessoryInline]) {
             AnyView(WDKLockQuickActionView())
         }
-    }
-}
 
-// MARK: - StandBy 小组件（7）
-
-private struct WDKStandByBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // StandBy 小组件（7）
         WDKWidget(kind: "com.wigplay.widget.wdk.standby.clock", displayName: "StandBy·时钟", description: "大号时钟", supportedFamilies: [.systemMedium, .systemLarge]) {
             AnyView(StandByClockWidget())
         }
@@ -247,37 +377,26 @@ private struct WDKStandByBundle: WidgetBundle {
         WDKWidget(kind: "com.wigplay.widget.wdk.standby.countdown", displayName: "StandBy·倒计时", description: "日子倒计时", supportedFamilies: [.systemMedium, .systemLarge]) {
             AnyView(StandByCountdownWidget(title: "假期", targetDate: Date().addingTimeInterval(86400 * 12)))
         }
-    }
-}
 
-// MARK: - 组件库示例（2）
-
-private struct WDKGalleryBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
+        // 组件库示例（2）
         WDKWidget(kind: "com.wigplay.widget.wdk.gallery.crypto", displayName: "加密货币", description: "BTC 行情", supportedFamilies: [.systemSmall, .systemMedium]) {
             AnyView(CryptoWidgetView())
         }
         WDKWidget(kind: "com.wigplay.widget.wdk.gallery.fitness", displayName: "健身·示例", description: "步数示例", supportedFamilies: [.systemSmall, .systemMedium]) {
             AnyView(FitnessWidgetView())
         }
+
+        // 实时活动（10）
+        WDKLiveActivityWidget(attributesType: DeliveryActivityAttributes.self) { AnyView(DeliveryLiveActivityView(context: $0)) } makeIsland: { deliveryIsland($0) }
+        WDKLiveActivityWidget(attributesType: RideActivityAttributes.self) { AnyView(RideLiveActivityView(context: $0)) } makeIsland: { rideIsland($0) }
+        WDKLiveActivityWidget(attributesType: SportsActivityAttributes.self) { AnyView(SportsLiveActivityView(context: $0)) } makeIsland: { sportsIsland($0) }
+        WDKLiveActivityWidget(attributesType: TimerActivityAttributes.self) { AnyView(TimerLiveActivityView(context: $0)) } makeIsland: { timerIsland($0) }
+        WDKLiveActivityWidget(attributesType: WorkoutActivityAttributes.self) { AnyView(WorkoutLiveActivityView(context: $0)) } makeIsland: { workoutIsland($0) }
+        WDKLiveActivityWidget(attributesType: NowPlayingActivityAttributes.self) { AnyView(NowPlayingLiveActivityView(context: $0)) } makeIsland: { nowPlayingIsland($0) }
+        WDKLiveActivityWidget(attributesType: FlightActivityAttributes.self) { AnyView(FlightLiveActivityView(context: $0)) } makeIsland: { flightIsland($0) }
+        WDKLiveActivityWidget(attributesType: ParkingActivityAttributes.self) { AnyView(ParkingLiveActivityView(context: $0)) } makeIsland: { parkingIsland($0) }
+        WDKLiveActivityWidget(attributesType: OrderActivityAttributes.self) { AnyView(OrderLiveActivityView(context: $0)) } makeIsland: { orderIsland($0) }
+        WDKLiveActivityWidget(attributesType: MeetingActivityAttributes.self) { AnyView(MeetingLiveActivityView(context: $0)) } makeIsland: { meetingIsland($0) }
     }
 }
 
-// MARK: - 实时活动（10）
-
-private struct WDKLiveActivityBundle: WidgetBundle {
-    @WidgetBundleBuilder
-    var body: some Widget {
-        WDKLiveActivityWidget(attributesType: DeliveryActivityAttributes.self) { AnyView(DeliveryLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: RideActivityAttributes.self) { AnyView(RideLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: SportsActivityAttributes.self) { AnyView(SportsLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: TimerActivityAttributes.self) { AnyView(TimerLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: WorkoutActivityAttributes.self) { AnyView(WorkoutLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: NowPlayingActivityAttributes.self) { AnyView(NowPlayingLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: FlightActivityAttributes.self) { AnyView(FlightLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: ParkingActivityAttributes.self) { AnyView(ParkingLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: OrderActivityAttributes.self) { AnyView(OrderLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-        WDKLiveActivityWidget(attributesType: MeetingActivityAttributes.self) { AnyView(MeetingLiveActivityView(context: $0)) } makeIsland: { _ in wdkEmptyDynamicIsland() }
-    }
-}
