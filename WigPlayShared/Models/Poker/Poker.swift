@@ -37,6 +37,24 @@ public struct PokerTemplate: WidgetGameTemplate {
         Color.clear
     }
 
+    /// 逐帧动画：第 0 帧为人类行动后的当前局面（电脑行动前），
+    /// 之后每个电脑玩家的行动各成一帧，直到轮到人类或本手结束。
+    /// 同时把 `data` 推进到所有帧播完后的最终状态。
+    public func animationFrames(for data: inout Data) -> [Data] {
+        guard var game = try? JSONDecoder().decode(PokerGame.self, from: data) else { return [] }
+        var frames: [Data] = []
+        if let first = try? JSONEncoder().encode(game) { frames.append(first) }
+        // 上限保护：极端全下大战也不生成过多帧。
+        var steps = 0
+        while game.aiStep() && steps < 48 {
+            steps += 1
+            if let encoded = try? JSONEncoder().encode(game) { frames.append(encoded) }
+        }
+        guard steps > 0, let final = try? JSONEncoder().encode(game) else { return [] }
+        data = final
+        return frames
+    }
+
     public func boardView(stateData: Data) -> AnyView {
         guard TemplateRegistry.shared.template(for: kind) != nil else {
             return AnyView(Text("加载失败").foregroundStyle(.secondary))
@@ -77,6 +95,34 @@ fileprivate func blindLabel(for i: Int, in game: PokerGame) -> String? {
     if i == game.smallBlindIndex { return "小盲 SB" }
     if i == game.bigBlindIndex { return "大盲 BB" }
     return nil
+}
+
+/// 最近一位行动者的动作徽标（跟注 40 / 加注到 120 / 过牌……）：
+/// 逐帧动画中它会在座位间「移动」，让人类玩家看清每一步下注。
+/// 弃牌 / 全下 / 获胜座位已有专门状态徽标，这里不重复显示。
+fileprivate func actionBadgeText(for i: Int, in game: PokerGame) -> String? {
+    guard game.lastActorIndex == i, let text = game.lastActionText, !text.isEmpty else { return nil }
+    let p = game.players[i]
+    if p.folded || p.isAllIn || game.winnerIndices.contains(i) { return nil }
+    return text
+}
+
+/// 行动徽标底色：跟注蓝、加注绿、全下金、过牌灰、弃牌红。
+fileprivate func actionBadgeColor(for text: String) -> Color {
+    if text.hasPrefix("跟注") { return FlatTheme.callText }
+    if text.hasPrefix("加注") { return FlatTheme.raiseText }
+    if text.hasPrefix("全下") { return FlatTheme.chipGold }
+    if text.hasPrefix("弃牌") { return FlatTheme.foldText }
+    return Color(hex: 0x5B7A6C)  // 过牌
+}
+
+/// 当前正在「思考」的电脑玩家徽标（人类轮次不显示）。
+fileprivate func thinkingBadgeText(for i: Int, in game: PokerGame) -> String? {
+    guard game.stage != .handover, game.stage != .showdown,
+          game.currentPlayerIndex == i else { return nil }
+    let p = game.players[i]
+    guard !p.isHuman, !p.folded, !p.isAllIn else { return nil }
+    return "思考中…"
 }
 
 /// 大小盲注徽标底色：小盲亮蓝、大盲亮粉红，颜色编码一眼可辨。
@@ -195,7 +241,7 @@ private struct PokerLargeBoard: View {
             ForEach(0..<6, id: \.self) { i in
                 let p = game.players[i]
                 SeatNode(player: p, index: i,
-                         isCurrent: game.currentPlayerIndex == i,
+                         isCurrent: game.currentPlayerIndex == i && game.stage != .handover,
                          reveal: p.isHuman || game.stage == .handover,
                          center: seatCenters[i],
                          seatW: seatW, seatH: seatH,
@@ -205,7 +251,9 @@ private struct PokerLargeBoard: View {
                          blindText: blindLabel(for: i, in: game),
                          isWinner: game.winnerIndices.contains(i),
                          cornerOnRight: seatCenters[i].x < W * 0.28,
-                         isHumanTurn: isHumanTurn && i == 0)
+                         isHumanTurn: isHumanTurn && i == 0,
+                         actionBadge: actionBadgeText(for: i, in: game),
+                         thinkingBadge: thinkingBadgeText(for: i, in: game))
             }
 
             // 中央垂直堆叠：阶段小标（非结束局）→ 底池 → 公共牌
@@ -392,7 +440,7 @@ private struct PokerMediumBoard: View {
             ForEach(0..<6, id: \.self) { i in
                 let p = game.players[i]
                 SeatNode(player: p, index: i,
-                         isCurrent: game.currentPlayerIndex == i,
+                         isCurrent: game.currentPlayerIndex == i && game.stage != .handover,
                          reveal: p.isHuman || game.stage == .handover,
                          center: seatCenters[i],
                          seatW: seatW, seatH: seatH,
@@ -406,7 +454,9 @@ private struct PokerMediumBoard: View {
                             && !game.players[0].folded
                             && !game.players[0].isAllIn
                             && game.stage != .handover
-                            && i == 0)
+                            && i == 0,
+                         actionBadge: actionBadgeText(for: i, in: game),
+                         thinkingBadge: thinkingBadgeText(for: i, in: game))
             }
 
             // 底部控制条（按钮换成白底彩字胶囊）
@@ -631,6 +681,10 @@ fileprivate struct SeatNode: View {
     let isWinner: Bool
     let cornerOnRight: Bool
     let isHumanTurn: Bool
+    /// 最近一次行动的动作徽标文案（如「跟注 40」）；nil 不显示。
+    let actionBadge: String?
+    /// 「思考中…」徽标：轮到该电脑玩家行动但尚未行动时显示。
+    let thinkingBadge: String?
 
     private var identity: Color { Color(hex: UInt32(player.seatHex)) }
 
@@ -672,6 +726,13 @@ fileprivate struct SeatNode: View {
                 RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
                     .fill(seatBackgroundColor(for: player))
                     .frame(width: seatW, height: seatH)
+                    // 当前行动者金色描边：轮到谁行动一眼可辨（配合逐帧动画使用）。
+                    .overlay(
+                        RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
+                            .stroke(FlatTheme.chipGold,
+                                    lineWidth: (isCurrent && !player.folded && !player.isAllIn) ? 1.8 : 0)
+                            .animation(.spring(response: 0.30, dampingFraction: 0.8), value: isCurrent)
+                    )
 
                 // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
                 VStack(spacing: seatH * 0.12) {
@@ -738,6 +799,34 @@ fileprivate struct SeatNode: View {
                         .padding(.horizontal, 6).padding(.vertical, 1.5)
                         .background(Capsule().fill(blindColor(for: blind)))
                         .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                }
+                // 「思考中…」徽标：当前轮到的电脑玩家，逐帧动画的等待节奏来源。
+                if let thinking = thinkingBadge {
+                    Text(thinking)
+                        .font(.system(size: max(betFont * 0.92, 10), weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6).padding(.vertical, 1.5)
+                        .background(Capsule().fill(FlatTheme.callText.opacity(0.92)))
+                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                        .id("thinking-\(index)-\(thinking)")
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                        .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                   value: thinking)
+                }
+                // 最近行动徽标：跟注 / 加注到 / 过牌……随逐帧动画在座位间移动。
+                if let action = actionBadge {
+                    Text(action)
+                        .font(.system(size: max(betFont * 0.95, 10), weight: .bold, design: .rounded))
+                        .foregroundStyle(action.hasPrefix("全下") ? FlatTheme.badgeText : .white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6).padding(.vertical, 1.5)
+                        .background(Capsule().fill(actionBadgeColor(for: action)))
+                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                        .id("action-\(index)-\(action)")
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                        .animation(.spring(response: 0.30, dampingFraction: 0.8),
+                                   value: action)
                 }
                 if let status = statusText {
                     // 弃牌状态字号略大、底色更深，确保一眼可辨是哪个玩家弃牌。

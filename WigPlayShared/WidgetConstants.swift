@@ -196,6 +196,19 @@ public enum WidgetFunction: String, CaseIterable, AppEnum, Identifiable {
     }
 }
 
+/// 逐帧动画的时间线帧：某个中间状态快照 + 它应当被渲染的日期。
+/// 由 intent 在处理人类操作时生成并持久化，供 timeline provider
+/// 按日期逐个返回 entry，从而让电脑玩家的行动「一步步」呈现。
+public struct WidgetFrameEntry: Codable, Equatable {
+    public let date: Date
+    public let stateData: Data
+
+    public init(date: Date, stateData: Data) {
+        self.date = date
+        self.stateData = stateData
+    }
+}
+
 /// Shared constants used by both the main app and the widget extension.
 public enum WidgetConstants {
 
@@ -215,8 +228,16 @@ public enum WidgetConstants {
     /// Key under which the active template kind is persisted.
     public static let activeTemplateKey = "wigplay.activeTemplateKind"
 
+    /// 相邻两帧之间的间隔（秒）：每个电脑玩家的「思考 → 行动」节奏。
+    public static let frameStepDelay: TimeInterval = 1.2
+
     /// Builds the per-template state storage key.
     public static func stateKey(for kind: String) -> String {
         "wigplay.state.\(kind)"
+    }
+
+    /// Builds the per-template pending animation frames storage key.
+    public static func framesKey(for kind: String) -> String {
+        "wigplay.frames.\(kind)"
     }
 }

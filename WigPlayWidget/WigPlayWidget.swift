@@ -37,6 +37,38 @@ struct WigPlayWidgetProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: ConfigureWidgetIntent, in context: Context) async -> Timeline<WigPlayWidgetEntry> {
+        let function = configuration.function
+        let now = Date()
+
+        // 逐帧动画：如果共享存储里还有未播完的动画帧（如德州扑克电脑玩家
+        // 依次「思考 → 下注」的中间局面），按各自的日期逐个返回 entry，
+        // WidgetKit 会在到达每个日期时切换渲染，配合 SwiftUI 过渡动画，
+        // 让人类玩家看清每个电脑玩家是怎么一步步下注的。
+        if !function.kind.isEmpty {
+            let framesKey = WidgetConstants.framesKey(for: function.kind)
+            if let frames = AppGroupStore.shared.load([WidgetFrameEntry].self, forKey: framesKey),
+               let lastDate = frames.last?.date, lastDate > now {
+                AppGroupStore.shared.activeTemplateKind = function.kind
+                // 丢弃早已过期的帧，只保留尚未播放的（首帧日期钳制到当前时刻立即显示）。
+                let pending = frames.filter { $0.date > now.addingTimeInterval(-0.05) }
+                if !pending.isEmpty {
+                    var entries = pending.map { frame in
+                        WigPlayWidgetEntry(date: frame.date,
+                                           function: function,
+                                           family: context.family,
+                                           stateData: frame.stateData)
+                    }
+                    if let firstDate = entries.first?.date, firstDate > now {
+                        entries[0] = WigPlayWidgetEntry(date: now,
+                                                        function: function,
+                                                        family: context.family,
+                                                        stateData: entries[0].stateData)
+                    }
+                    return Timeline(entries: entries, policy: .never)
+                }
+            }
+        }
+
         let entry = makeEntry(configuration: configuration, family: context.family)
         return Timeline(entries: [entry], policy: .never)
     }

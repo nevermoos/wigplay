@@ -62,6 +62,12 @@ public protocol WidgetGameTemplate {
     /// `Button(intent:)` does not reliably round-trip — leaving the calculator
     /// unresponsive. Defaults to a no-op (`.rejected`).
     func applyCalculatorCell(_ state: inout State, row: Int, col: Int) -> TapResult
+    /// Optional: after an intent action mutates the state, produce intermediate
+    /// state snapshots ("frames") that the timeline provider renders at
+    /// staggered dates — e.g. poker's AI players acting one by one — and
+    /// finalize `data` to the post-animation state. Defaults to no frames.
+    /// 第 0 帧为行动后的当前状态（AI 行动前），随后每帧追加一个 AI 行动。
+    func animationFrames(for data: inout Data) -> [Data]
     /// Builds the full interactive board for the widget. Templates that need a
     /// bespoke layout (e.g. card games) override this; the default renders the
     /// standard grid + single restart control used by board games.
@@ -79,6 +85,8 @@ extension WidgetGameTemplate {
     public func applyCalculatorKey(_ state: inout State, key: String) -> TapResult { .rejected }
 
     public func applyCalculatorCell(_ state: inout State, row: Int, col: Int) -> TapResult { .rejected }
+
+    public func animationFrames(for data: inout Data) -> [Data] { [] }
 
     /// Default board: a maximized tappable `rows × cols` grid with no title and
     /// no extra chrome — only a single "重新开始" (restart) control in the
@@ -168,6 +176,7 @@ public struct AnyWidgetTemplate: Identifiable {
     private let _applyAction: (inout Data, WidgetAction, Int?) -> TapResult
     private let _calcKey: (inout Data, String) -> TapResult
     private let _calcCell: (inout Data, Int, Int) -> TapResult
+    private let _frames: (inout Data) -> [Data]
 
     public init<T: WidgetGameTemplate>(_ base: T) {
         self.kind = base.kind
@@ -237,6 +246,9 @@ public struct AnyWidgetTemplate: Identifiable {
             if let encoded = try? JSONEncoder().encode(state) { data = encoded }
             return result
         }
+        self._frames = { data in
+            base.animationFrames(for: &data)
+        }
     }
 
     public func initialStateData() -> Data { _initial() }
@@ -247,6 +259,8 @@ public struct AnyWidgetTemplate: Identifiable {
     public func applyCalculatorKey(_ data: inout Data, key: String) -> TapResult { _calcKey(&data, key) }
 
     public func applyCalculatorCell(_ data: inout Data, row: Int, col: Int) -> TapResult { _calcCell(&data, row, col) }
+    /// 生成逐帧动画快照并把 `data` 推进到动画结束后的最终状态。
+    public func animationFrames(_ data: inout Data) -> [Data] { _frames(&data) }
     public func cellView(_ data: Data, _ position: GridPosition) -> AnyView { _cell(data, position) }
     public func loadState(_ store: AppGroupStore) -> Data { _load(store) }
     public func saveState(_ data: Data, _ store: AppGroupStore) { _save(data, store) }

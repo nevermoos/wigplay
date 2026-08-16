@@ -30,10 +30,30 @@ public struct WidgetTapIntent: AppIntent {
         }
         var state = template.loadState(AppGroupStore.shared)
         _ = template.applyIntentAction(&state, action: action, value: Int(raiseValue))
+        // 逐帧动画：让支持逐帧推进的模板（如德州扑克的电脑玩家）
+        // 生成中间状态快照，并把 state 推进到动画结束后的最终局面。
+        let frames = template.animationFrames(&state)
         template.saveState(state, AppGroupStore.shared)
         AppGroupStore.shared.activeTemplateKind = kind
+        persistFrames(frames)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetConstants.widgetKind)
         return .result()
+    }
+
+    /// 把逐帧动画快照按固定节奏（frameStepDelay）写入共享存储，
+    /// 供 timeline provider 逐个渲染；无帧时清掉旧动画避免重播。
+    private func persistFrames(_ frames: [Data]) {
+        let key = WidgetConstants.framesKey(for: kind)
+        guard frames.count > 1 else {
+            AppGroupStore.shared.remove(forKey: key)
+            return
+        }
+        let base = Date()
+        let entries = frames.enumerated().map { offset, frameData in
+            WidgetFrameEntry(date: base.addingTimeInterval(Double(offset) * WidgetConstants.frameStepDelay),
+                             stateData: frameData)
+        }
+        AppGroupStore.shared.save(entries, forKey: key)
     }
 }
 

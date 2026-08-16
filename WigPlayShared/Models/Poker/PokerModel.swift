@@ -230,6 +230,10 @@ public struct PokerGame: Codable, Equatable {
     public var winnerIndices: [Int] = []
     /// 整场对局结束（有人筹码耗尽）后的胜负结果；nil 表示对局仍在进行。
     public var matchResult: PokerMatchResult? = nil
+    /// 最近一次行动的玩家下标（用于 UI 逐帧展示「谁做了什么」）。
+    public var lastActorIndex: Int? = nil
+    /// 最近一次行动的描述文案（如「跟注 40」「加注到 120」「过牌」）。
+    public var lastActionText: String? = nil
 
     public static let startingChips = 1000
     public static let bigBlind = 20
@@ -356,6 +360,8 @@ public struct PokerGame: Codable, Equatable {
         winnerInfo = nil
         self.winnerIndices = []
         self.pendingRaise = 0
+        lastActorIndex = nil
+        lastActionText = nil
         handNumber += 1
 
         // 盲注轮转：沿屏幕顺时针座位顺序（clockwiseSeatOrder）每局推进一位。
@@ -416,6 +422,7 @@ public struct PokerGame: Codable, Equatable {
         guard i == currentPlayerIndex else { return }
         guard canAct(i) else { return }
 
+        let toCallBefore = toCall(for: i)
         switch move {
         case .fold:
             players[i].folded = true
@@ -430,6 +437,22 @@ public struct PokerGame: Codable, Equatable {
             performRaise(for: i, allIn: true)
         }
         players[i].hasActedThisRound = true
+        lastActorIndex = i
+        lastActionText = Self.actionText(move,
+                                         toCall: toCallBefore,
+                                         betAfter: players[i].betThisRound,
+                                         allIn: players[i].isAllIn)
+    }
+
+    /// 生成行动徽标文案（如「跟注 40」「加注到 120」「过牌」「全下」）。
+    private static func actionText(_ move: PokerMove, toCall: Int, betAfter: Int, allIn: Bool) -> String {
+        switch move {
+        case .fold:  return "弃牌"
+        case .check: return "过牌"
+        case .call:  return toCall > 0 ? "跟注 \(toCall)" : "过牌"
+        case .raise: return allIn ? "全下 \(betAfter)" : "加注到 \(betAfter)"
+        case .allIn: return "全下 \(betAfter)"
+        }
     }
 
     /// 加注 / 全下。全下若不足以构成完整最小加注（short all-in），
@@ -478,6 +501,10 @@ public struct PokerGame: Codable, Equatable {
         }
         players[i].hasActedThisRound = true
         pendingRaise = 0
+        lastActorIndex = i
+        lastActionText = players[i].isAllIn
+            ? "全下 \(players[i].betThisRound)"
+            : "加注到 \(players[i].betThisRound)"
     }
 
     /// 整场对局（筹码耗尽）结束后判定胜负。
@@ -518,6 +545,9 @@ public struct PokerGame: Codable, Equatable {
         }
         currentBet = 0
         minRaise = Self.bigBlind
+        // 进入新的一条街（翻牌/转牌/河牌），清掉上一街的行动徽标。
+        lastActorIndex = nil
+        lastActionText = nil
 
         switch stage {
         case .preflop:
@@ -667,6 +697,8 @@ public struct PokerGame: Codable, Equatable {
 
     // MARK: - Public entry points (called by the widget intent)
 
+    /// 人类行动后只做结算推进，**不**立刻跑完所有电脑玩家——
+    /// 电脑的后续行动由 `aiStep()` 逐个执行，供逐帧动画播放。
     public mutating func applyHumanMove(_ move: PokerMove) {
         guard stage != .handover, stage != .showdown else { return }
         guard currentPlayerIndex < players.count,
@@ -677,26 +709,32 @@ public struct PokerGame: Codable, Equatable {
             applyMove(move, for: currentPlayerIndex)
         }
         advance()
-        runAIUntilHuman()
     }
 
+    /// 开启下一手：发牌 + 盲注。第一个行动者若是电脑，
+    /// 也交给 `aiStep()` 逐步执行（不在一次调用里跑完）。
     public mutating func startNextHand() {
         guard stage == .handover else { return }
         startHand()
-        runAIUntilHuman()
     }
 
-    private mutating func runAIUntilHuman() {
-        while true {
-            if stage == .handover || stage == .showdown { break }
-            let active = players.enumerated().filter { !$0.element.folded }
-            if active.count <= 1 { resolve(); break }
-            let cur = currentPlayerIndex
-            if players[cur].isHuman { break }
-            if !canAct(cur) { advance(); continue }
-            let move = aiMove(for: cur)
-            applyMove(move, for: cur)
-            advance()
-        }
+    /// 让当前轮到的电脑玩家行动一步（供逐帧动画调用）。
+    /// 返回 true 表示牌局状态发生了推进（可继续调用以播放下一帧）；
+    /// 返回 false 表示轮到人类玩家，或本手已经结束。
+    @discardableResult
+    public mutating func aiStep() -> Bool {
+        if stage == .handover || stage == .showdown { return false }
+        let active = players.enumerated().filter { !$0.element.folded }
+        if active.count <= 1 { resolve(); return true }
+        guard players.indices.contains(currentPlayerIndex) else { return false }
+        let cur = currentPlayerIndex
+        // 轮到人类（且人类还能行动）→ 停下来等人类操作。
+        if players[cur].isHuman && canAct(cur) { return false }
+        // 当前玩家已全下/弃牌等无法行动 → 跳过他（也作为一帧，让轮转可见）。
+        if !canAct(cur) { advance(); return true }
+        let move = aiMove(for: cur)
+        applyMove(move, for: cur)
+        advance()
+        return true
     }
 }
