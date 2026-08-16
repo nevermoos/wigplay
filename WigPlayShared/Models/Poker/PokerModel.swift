@@ -236,6 +236,20 @@ public struct PokerGame: Codable, Equatable {
     public static let bigBlind = 20
     public static let smallBlind = 10
 
+    /// 屏幕顺时针座位顺序（玩家下标）：A(1)→B(2)→C(3)→你(0)→D(4)→E(5)。
+    /// 与 Poker.swift 中 pokerSeatCenters 的固定座位映射一致：你恒居底中，
+    /// A/B/C 在右侧自上向下、D/E 在左侧自下向上，整体构成顺时针闭环。
+    /// 庄家 / 小盲 / 大盲沿此顺序每局同步顺时针推进一位，且包含人类玩家（不剔除）。
+    static let clockwiseSeatOrder: [Int] = [1, 2, 3, 0, 4, 5]
+
+    /// 返回某玩家在顺时针座位顺序上的下一位（到末尾则绕回开头）。
+    static func nextClockwise(_ i: Int) -> Int {
+        guard let pos = clockwiseSeatOrder.firstIndex(of: i) else {
+            return (i + 1) % clockwiseSeatOrder.count
+        }
+        return clockwiseSeatOrder[(pos + 1) % clockwiseSeatOrder.count]
+    }
+
     /// 座位调色板：人类用「你」+ 青色，其余按颜色命名，UI 以浅色底色垫底区分。
     private static let seatPalette: [(name: String, hex: Int)] = [
         ("你", 0x14B8A6),
@@ -298,7 +312,7 @@ public struct PokerGame: Codable, Equatable {
     private func nextToAct(from index: Int) -> Int? {
         var i = index
         for _ in 0..<players.count {
-            i = (i + 1) % players.count
+            i = Self.nextClockwise(i)
             if canAct(i) { return i }
         }
         return nil
@@ -346,10 +360,12 @@ public struct PokerGame: Codable, Equatable {
         self.pendingRaise = 0
         handNumber += 1
 
-        // 标准盲注轮换：庄家按钮每局顺时针移动，小盲/大盲依次为庄家左侧两位。
-        dealerIndex = (dealerIndex + 1) % players.count
-        smallBlindIndex = (dealerIndex + 1) % players.count
-        bigBlindIndex = (dealerIndex + 2) % players.count
+        // 盲注轮转：沿屏幕顺时针座位顺序（clockwiseSeatOrder）每局整体推进一位。
+        // 庄家顺时针下一位为小盲，小盲顺时针下一位为大盲（大盲恒为小盲顺时针下一位）；
+        // 因此每局 大盲走到顺时针下一位、小盲走到上一手大盲的位置，二者同步转动，且包含人类玩家。
+        dealerIndex = Self.nextClockwise(dealerIndex)
+        smallBlindIndex = Self.nextClockwise(dealerIndex)
+        bigBlindIndex = Self.nextClockwise(smallBlindIndex)
 
         // 电脑玩家筹码归零后本手自动弃牌（不发放盲注、不参战）。
         for i in 1..<players.count where players[i].chips <= 0 {
@@ -370,7 +386,7 @@ public struct PokerGame: Codable, Equatable {
         currentBet = maxBlind
         minRaise = Self.bigBlind
         stage = .preflop
-        currentPlayerIndex = (bigBlindIndex + 1) % players.count
+        currentPlayerIndex = Self.nextClockwise(bigBlindIndex)
         advanceToFirstActor()
     }
 
@@ -531,7 +547,7 @@ public struct PokerGame: Codable, Equatable {
             resolve()
             return
         }
-        currentPlayerIndex = (dealerIndex + 1) % players.count
+        currentPlayerIndex = Self.nextClockwise(dealerIndex)
         advanceToFirstActor()
     }
 

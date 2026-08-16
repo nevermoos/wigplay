@@ -61,7 +61,7 @@ public struct PokerTemplate: WidgetGameTemplate {
     }
 }
 
-/// 庄家位置由座位金色描边（SeatNode 的 isDealer）标识；身份标签统一为「你」/ A~E 圆形章。
+/// 庄家位置由金色「庄」徽标（SeatNode 的 isDealer）标识；身份标签统一为「你」/ A~E 圆形章。
 
 /// 下注药丸文案：显示本轮回合下注额（盲注角色由专门的 blindLabel 单独高亮）。
 fileprivate func betLabel(for i: Int, in game: PokerGame) -> String? {
@@ -93,6 +93,14 @@ fileprivate func formatChips(_ n: Int) -> String {
     return "\(n)"
 }
 
+/// 座位底色按玩家状态分级（绿色系由深到浅），替代原先统一的 seatBg：
+/// · 已行动且在局 → 较深；· 未行动且未弃牌 → 中等；· 已弃牌 → 变浅。
+fileprivate func seatBackgroundColor(for p: PokerPlayer) -> Color {
+    if p.folded { return FlatTheme.seatBgFolded }
+    if p.hasActedThisRound { return FlatTheme.seatBgActive }
+    return FlatTheme.seatBgPending
+}
+
 fileprivate func stageText(for stage: PokerStage) -> String {
     switch stage {
     case .preflop:  return "翻牌前"
@@ -105,21 +113,19 @@ fileprivate func stageText(for stage: PokerStage) -> String {
     }
 }
 
-/// 计算每个玩家座位的屏幕锚点：人类固定底中(锚点3)，其余 5 名 AI 沿椭圆环（自顶中庄家起顺时针）
-/// 填入 顶中→右上→右下→左下→左上，贴合设计稿「人类居下、庄家居顶、其余沿左右两侧」的椭圆牌桌。
+/// 计算玩家座位的屏幕锚点：座位顺序固定不变（人类恒为底中锚点3，AI 依次固定映射到
+/// 顶中→右上→右下→左下→左上）。庄家按钮与小盲/大盲仅在固定座位之间轮转，
+/// 不再移动玩家位置，确保「ABCD 座位顺序固定」，盲注每局顺时针同步转动。
 fileprivate func pokerSeatCenters(in game: PokerGame, anchors: [CGPoint]) -> [CGPoint] {
     let humanIdx = game.players.firstIndex(where: { $0.isHuman }) ?? 0
     var centers = Array(repeating: CGPoint.zero, count: 6)
     centers[humanIdx] = anchors[3]
+    // AI 锚点按玩家下标顺序固定映射，不随 dealerIndex 变化，座位保持稳定。
     let aiAnchors = [0, 1, 2, 4, 5]
-    let aiOrder = (0..<6).filter { $0 != humanIdx }
-        .sorted { (a, b) -> Bool in
-            let oa = (a - game.dealerIndex + 6) % 6
-            let ob = (b - game.dealerIndex + 6) % 6
-            return oa < ob
-        }
-    for (k, ai) in aiOrder.enumerated() {
-        centers[ai] = anchors[aiAnchors[k]]
+    var k = 0
+    for i in 0..<6 where i != humanIdx {
+        centers[i] = anchors[aiAnchors[k]]
+        k += 1
     }
     return centers
 }
@@ -661,18 +667,13 @@ fileprivate struct SeatNode: View {
 
     var body: some View {
         ZStack {
-            // 座位主体（牌面 + 下注）：折牌时仅主体变暗，徽标保持高亮，确保弃牌等状态清晰可见。
+            // 座位主体（牌面 + 下注）：按玩家状态动态着色（见 seatBackgroundColor），弃牌时底色变浅以清晰反馈。
             Group {
-                // 座位底色：半透明浅层，与统一绿色背景融为一体，整屏纯绿无暗角。
+                // 座位底色：按玩家状态动态分级（已行动/未行动/已弃牌），提供清晰的状态反馈。
+                // 注：座位不再绘制任何描边线圈（白色/金色环均已去除），庄家改由上方的「庄」徽标标识。
                 RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                    .fill(FlatTheme.seatBg)
+                    .fill(seatBackgroundColor(for: player))
                     .frame(width: seatW, height: seatH)
-                    // 庄家金色描边：一眼识别庄家位置（与小盲/大盲盲注徽标互不冲突）
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
-                            .stroke(FlatTheme.chipGold, lineWidth: 2)
-                            .opacity(isDealer ? 1 : 0)
-                    )
 
                 // 2×2 网格（上排=身份 + 筹码，下排=手牌 + 下注）
                 VStack(spacing: seatH * 0.12) {
@@ -725,13 +726,22 @@ fileprivate struct SeatNode: View {
                 .padding(EdgeInsets(top: seatH * 0.08, leading: 6, bottom: seatH * 0.06, trailing: 6))
                 .frame(width: seatW, height: seatH, alignment: .center)
             }
-            .opacity(player.folded ? 0.5 : 1.0)
 
             // 大小盲注 + 状态（弃牌 / 全押 / 赢）统一置于发牌区域正上方居中：
             // 颜色编码让大小盲注一眼可辨，弃牌等状态清晰对应到具体玩家。
             // 位置：座位水平正中（seatW/2）、垂直紧贴座位上沿（让徽标压在牌面上方），
             // 确保一眼就能对应到是哪个玩家的状态。
             VStack(spacing: 2) {
+                if isDealer {
+                    // 庄家标识：金色「庄」徽标（替代原先的白色描边环），无边框、不干扰卡牌区域。
+                    Text("庄")
+                        .font(.system(size: max(betFont * 1.0, 11), weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 6).padding(.vertical, 1.5)
+                        .background(Capsule().fill(FlatTheme.chipGold))
+                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                }
                 if let blind = blindText {
                     Text(blind)
                         .font(.system(size: max(betFont * 1.05, 11), weight: .bold, design: .rounded))
@@ -842,19 +852,20 @@ fileprivate struct PokerCardBack: View {
         ZStack {
             RoundedRectangle(cornerRadius: FlatTheme.cardR, style: .continuous)
                 .fill(FlatTheme.cardBackFill)
-            Path { p in
-                p.move(to: CGPoint(x: 3, y: 3))
-                p.addLine(to: CGPoint(x: size.width - 3, y: size.height - 3))
-                p.move(to: CGPoint(x: size.width - 3, y: 3))
-                p.addLine(to: CGPoint(x: 3, y: size.height - 3))
+            // 用 GeometryReader 让交叉线与内框始终贴合实际渲染尺寸，
+            // 避免原先硬编码 size 坐标叠加 .padding 造成的错位。
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                Path { p in
+                    p.move(to: CGPoint(x: 3, y: 3))
+                    p.addLine(to: CGPoint(x: w - 3, y: h - 3))
+                    p.move(to: CGPoint(x: w - 3, y: 3))
+                    p.addLine(to: CGPoint(x: 3, y: h - 3))
+                }
+                .stroke(FlatTheme.cardBackLine,
+                        style: StrokeStyle(lineWidth: 0.8, lineCap: .round))
             }
-            .stroke(FlatTheme.cardBackLine,
-                    style: StrokeStyle(lineWidth: 0.8, lineCap: .round))
-            .padding(2)
-            RoundedRectangle(cornerRadius: FlatTheme.cardR * 0.55,
-                             style: .continuous)
-                .stroke(FlatTheme.cardBackLine, lineWidth: 1)
-                .padding(3)
         }
         .shadow(color: .black.opacity(0.22), radius: 1.5, x: 0, y: 1)
         .frame(width: size.width, height: size.height)
@@ -891,8 +902,10 @@ private enum FlatTheme {
     static let potBg         = Color(hex: 0x040B09)
     static let potText       = Color(hex: 0xF9D849)
 
-    // 座位（绿色调半透明：与统一纯绿背景同色系，整屏无白色块、无渐变观感）
-    static let seatBg        = Color(hex: 0x1E7E4E).opacity(0.55)
+    // 座位底色按状态分级（绿色系：深 → 浅），三档对比明显：
+    static let seatBgActive  = Color(hex: 0x0A4A2A).opacity(0.90)  // 较深：已行动且在局（仍在游戏）
+    static let seatBgPending = Color(hex: 0x228C56).opacity(0.48)  // 中等：未行动、未弃牌
+    static let seatBgFolded  = Color(hex: 0xA9D6BC).opacity(0.18)  // 明显变浅：已弃牌
     // 大小盲注徽标底色（颜色编码：小盲亮蓝 / 大盲亮粉红，一眼分辨）
     static let sbBg          = Color(hex: 0x38BDF8)
     static let bbBg          = Color(hex: 0xFB7185)
