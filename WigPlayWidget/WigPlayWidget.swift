@@ -1,51 +1,10 @@
-import WidgetKit
 import SwiftUI
+import WidgetKit
+import AppIntents
 
-/// Timeline provider driven by the widget's configuration intent.
-///
-/// We render a single entry and use `.never` as the reload policy, because
-/// state changes are event-driven: every `WidgetTapIntent` mutates the shared
-/// state and then calls `WidgetCenter.reloadTimelines`. The provider simply
-/// reads the *configured* game + its current state and hands it to the view.
-struct Provider: AppIntentTimelineProvider {
-    private let store = AppGroupStore.shared
-    private let registry = TemplateRegistry.shared
-
-    func placeholder(in context: Context) -> Entry {
-        Entry(date: Date(), kind: registry.defaultKind ?? "", stateData: Data())
-    }
-
-    func snapshot(for configuration: ConfigureWidgetIntent, in context: Context) async -> Entry {
-        let k = configuration.game.rawValue
-        return Entry(date: Date(), kind: k, stateData: data(for: k))
-    }
-
-    func timeline(for configuration: ConfigureWidgetIntent, in context: Context) async -> Timeline<Entry> {
-        let k = configuration.game.rawValue
-        let entry = Entry(date: Date(), kind: k, stateData: data(for: k))
-        return Timeline(entries: [entry], policy: .never)
-    }
-
-    private func data(for k: String) -> Data {
-        guard let template = registry.template(for: k) else { return Data() }
-        return template.loadState(store)
-    }
-}
-
-/// A point-in-time snapshot of which template is active and its encoded state.
-struct Entry: TimelineEntry {
-    let date: Date
-    let kind: String
-    let stateData: Data
-}
-
-/// The single exported widget. Large size (`.systemLarge`) so a full board
-/// (e.g. 15×15 Gomoku) is comfortably tappable.
-///
-/// Configurable via `ConfigureWidgetIntent`: in edit mode, tapping the widget
-/// opens the system sheet to pick a game. The content is wrapped in
-/// `containerBackground(for: .widget)` — required by WidgetKit for SwiftUI
-/// widget content (otherwise the "widget background view is missing" error).
+// MARK: - 唯一的小组件
+/// 桌面只提供「大 / 中 / 小」三种尺寸的小组件。具体呈现哪种功能，
+/// 由用户长按组件进入编辑、在「选择组件功能」中决定。
 struct WigPlayWidget: Widget {
     let kind = WidgetConstants.widgetKind
 
@@ -53,47 +12,192 @@ struct WigPlayWidget: Widget {
         AppIntentConfiguration(
             kind: kind,
             intent: ConfigureWidgetIntent.self,
-            provider: Provider()
+            provider: WigPlayWidgetProvider()
         ) { entry in
-            WidgetBoardView(entry: entry)
-                .containerBackground(for: .widget) {
-                    // 显式 Rectangle + ignoresSafeArea：
-                    // 1. Color 在 containerBackground 中会被 WidgetKit 当作独立层
-                    //    渲染并自动套上 iOS 17+ 的「深度暗角」，widget 边缘出现渐变圈。
-                    // 2. 用 Rectangle 显式铺满整个 widget 容器（包括圆角外），让 widget
-                    //    内容自身负责完整覆盖；WidgetKit 圆角遮罩会自动裁剪，
-                    //    抗锯齿像素全部落在同一种纯色上，从源头消除边缘渐变。
-                    Rectangle()
-                        .fill(PokerTemplate.widgetBackground)
-                        .ignoresSafeArea(.all)
-                }
+            WigPlayWidgetEntryView(entry: entry)
+                .widgetURL(URL(string: "wigplay://widget/\(entry.function.kind.isEmpty ? entry.function.rawValue : entry.function.kind)"))
         }
-        .configurationDisplayName("WigPlay 互动棋盘")
-        .description("在桌面运行小游戏：五子棋等")
-        .supportedFamilies([.systemLarge, .systemMedium])
+        .configurationDisplayName("WigPlay 组件")
+        .description("编辑组件以选择想要呈现的功能：游戏、工具、信息、图表。")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
-/// Resolves the active template and renders its board; falls back to a hint
-/// when no template has been selected in the app yet.
-struct WidgetBoardView: View {
-    let entry: Entry
+// MARK: - Provider
+struct WigPlayWidgetProvider: AppIntentTimelineProvider {
+    typealias Intent = ConfigureWidgetIntent
+    typealias Entry = WigPlayWidgetEntry
+
+    func placeholder(in context: Context) -> WigPlayWidgetEntry {
+        WigPlayWidgetEntry(date: Date(), function: .gomoku, family: context.family, stateData: Data())
+    }
+
+    func snapshot(for configuration: ConfigureWidgetIntent, in context: Context) async -> WigPlayWidgetEntry {
+        makeEntry(configuration: configuration, family: context.family)
+    }
+
+    func timeline(for configuration: ConfigureWidgetIntent, in context: Context) async -> Timeline<WigPlayWidgetEntry> {
+        let entry = makeEntry(configuration: configuration, family: context.family)
+        return Timeline(entries: [entry], policy: .never)
+    }
+
+    private func makeEntry(configuration: ConfigureWidgetIntent, family: WidgetFamily) -> WigPlayWidgetEntry {
+        let function = configuration.function
+        var stateData = Data()
+        if !function.kind.isEmpty, let template = TemplateRegistry.shared.template(for: function.kind) {
+            stateData = template.loadState(AppGroupStore.shared)
+            AppGroupStore.shared.activeTemplateKind = function.kind
+        }
+        return WigPlayWidgetEntry(date: Date(), function: function, family: family, stateData: stateData)
+    }
+}
+
+struct WigPlayWidgetEntry: TimelineEntry {
+    let date: Date
+    let function: WidgetFunction
+    let family: WidgetFamily
+    let stateData: Data
+}
+
+// MARK: - 入口视图
+struct WigPlayWidgetEntryView: View {
+    var entry: WigPlayWidgetEntry
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        if let template = TemplateRegistry.shared.template(for: entry.kind),
-           !entry.kind.isEmpty {
-            template.boardView(stateData: entry.stateData)
-        } else {
-            VStack(spacing: 8) {
-                Image(systemName: "square.grid.3x3.fill")
-                    .font(.largeTitle)
-                Text("打开 WigPlay App\n选择一个模板")
-                    .multilineTextAlignment(.center)
-                    .font(.callout)
-            }
-            .foregroundStyle(.secondary)
+        content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch entry.function {
+        // 游戏
+        case .gomoku, .poker, .calculator:
+            if let template = TemplateRegistry.shared.template(for: entry.function.kind) {
+                template.boardView(stateData: entry.stateData)
+            } else {
+                Color.clear
+            }
+        // 信息
+        case .weather: WeatherContentView(weatherData: WeatherData.sample, customization: .weather)
+        case .calendar: CalendarContentView(events: CalendarEvent.sample, customization: .calendar)
+        case .fitness: FitnessContentView(fitnessData: FitnessData.sample, customization: .fitness)
+        case .news: NewsContentView(newsItems: NewsItem.sample, customization: .news)
+        case .social: SocialContentView(socialUpdates: SocialUpdate.sample, customization: .social)
+        case .productivity: ProductivityContentView(productivityData: ProductivityData.sample, customization: .productivity)
+        case .entertainment: EntertainmentContentView(entertainmentItems: EntertainmentItem.sample, customization: .entertainment)
+        case .finance: FinanceContentView(financeData: FinanceData.sample, customization: .finance)
+        case .health: HealthContentView(healthData: HealthData.sample, customization: .health)
+        case .travel: TravelContentView(travelData: TravelData.sample, customization: .travel)
+        case .galleryPoster: CryptoWidgetView()
+        case .galleryCollage: FitnessWidgetView()
+        // 工具（可交互）
+        case .toggle:
+            InteractiveToggleWidget(
+                title: "飞行模式",
+                itemId: "wigplay_toggle",
+                isOn: interactiveDefaults?.bool(forKey: "toggle_wigplay_toggle") ?? false
+            )
+        case .counter:
+            InteractiveCounterWidget(
+                title: "步数",
+                counterId: "wigplay_counter",
+                currentValue: interactiveDefaults?.integer(forKey: "counter_wigplay_counter") ?? 0
+            )
+        case .rating:
+            InteractiveRatingWidget(
+                ratingId: "wigplay_rating",
+                currentRating: interactiveDefaults?.integer(forKey: "rating_wigplay_rating") ?? 4,
+                maxRating: 5,
+                title: "本次体验"
+            )
+        case .timer:
+            InteractiveTimerWidget(
+                timerId: "wigplay_timer",
+                timeRemaining: interactiveDefaults?.double(forKey: "timer_wigplay_timer_remaining") ?? 300,
+                isRunning: interactiveDefaults?.bool(forKey: "timer_wigplay_timer_running") ?? false,
+                title: "计时器"
+            )
+        case .task:
+            InteractiveTaskListWidget(tasks: Self.demoTasks, listTitle: "今日任务")
+        case .habit:
+            InteractiveHabitWidget(habits: Self.demoHabits, todayIndex: 6)
+        case .water:
+            InteractiveWaterWidget(
+                trackerId: "wigplay_water",
+                currentIntake: interactiveDefaults?.double(forKey: "water_wigplay_water") ?? 750,
+                dailyGoal: 2000,
+                glassSize: 250
+            )
+        case .quick:
+            InteractiveQuickActionsWidget(actions: Self.quickActions, columns: 2)
+        // 图表
+        case .chartBar:
+            WidgetBarChart(data: [ChartDataPoint(label: "一", value: 4), ChartDataPoint(label: "二", value: 7), ChartDataPoint(label: "三", value: 5), ChartDataPoint(label: "四", value: 9), ChartDataPoint(label: "五", value: 6)], title: "周访问量", color: .blue)
+        case .chartLine:
+            WidgetLineChart(data: [TimeSeriesDataPoint(timestamp: Date(), value: 0.2), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(3600), value: 0.4), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(7200), value: 0.35), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(10800), value: 0.6)], title: "趋势", color: .green)
+        case .chartSparkline:
+            WidgetSparkline(data: [0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.7], color: .red)
+        case .chartPie:
+            WidgetPieChart(data: [ChartDataPoint(label: "iOS", value: 0.6), ChartDataPoint(label: "安卓", value: 0.3), ChartDataPoint(label: "其他", value: 0.1)], title: "占比")
+        case .chartProgress:
+            WidgetProgressRing(progress: 0.7, title: "任务进度", color: .blue)
+        case .chartMultiLine:
+            WidgetMultiLineChart(series: [("A", [TimeSeriesDataPoint(timestamp: Date(), value: 0.2), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(3600), value: 0.5), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(7200), value: 0.4)], .blue), ("B", [TimeSeriesDataPoint(timestamp: Date(), value: 0.4), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(3600), value: 0.3), TimeSeriesDataPoint(timestamp: Date().addingTimeInterval(7200), value: 0.6)], .orange)], title: "对比")
+        case .chartStats:
+            WidgetStatsChart(stats: [("UV", "1200", 0.2), ("PV", "3400", 0.5), ("转化", "8.2%", 0.8)], title: "指标")
+        case .chartHBar:
+            WidgetHorizontalBarChart(data: [ChartDataPoint(label: "产品", value: 0.8), ChartDataPoint(label: "运营", value: 0.6), ChartDataPoint(label: "研发", value: 0.9)], title: "评分")
+        case .chartActivity:
+            WidgetActivityChart(weeklyData: [0.3, 0.6, 0.4, 0.9, 0.7, 0.8, 0.5], title: "活跃")
         }
+    }
+
+    // MARK: 交互组件状态
+    private var interactiveDefaults: UserDefaults? {
+        UserDefaults(suiteName: "group.com.wigplay")
+    }
+
+    private static var demoTasks: [InteractiveTaskListWidget.Task] {
+        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let demos: [(id: String, title: String, priority: InteractiveTaskListWidget.Task.Priority)] = [
+            ("task_1", "阅读 10 分钟", .low),
+            ("task_2", "健身打卡", .medium),
+            ("task_3", "回复邮件", .high),
+            ("task_4", "喝水 8 杯", .low)
+        ]
+        return demos.map { item in
+            InteractiveTaskListWidget.Task(
+                id: item.id,
+                title: item.title,
+                isCompleted: defaults?.bool(forKey: "toggle_\(item.id)") ?? false,
+                priority: item.priority
+            )
+        }
+    }
+
+    private static var demoHabits: [InteractiveHabitWidget.Habit] {
+        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let today = 6
+        let demos: [(id: String, name: String, icon: String, color: Color)] = [
+            ("habit_water", "喝水", "drop.fill", .cyan),
+            ("habit_exercise", "运动", "figure.walk", .green),
+            ("habit_read", "阅读", "book.fill", .orange)
+        ]
+        return demos.map { item in
+            let done = defaults?.bool(forKey: "toggle_\(item.id)_\(today)") ?? false
+            let week: [Bool] = [true, true, false, true, false, true, done]
+            return InteractiveHabitWidget.Habit(id: item.id, name: item.name, icon: item.icon, color: item.color, weekProgress: week)
+        }
+    }
+
+    private static var quickActions: [InteractiveQuickActionsWidget.QuickAction] {
+        [
+            .init(id: "action_scan", title: "扫码", icon: "qrcode.viewfinder", color: .blue, url: URL(string: "wigplay://quick/scan")),
+            .init(id: "action_pay", title: "付款", icon: "creditcard.fill", color: .green, url: URL(string: "wigplay://quick/pay")),
+            .init(id: "action_call", title: "通话", icon: "phone.fill", color: .orange, url: URL(string: "wigplay://quick/call")),
+            .init(id: "action_msg", title: "消息", icon: "message.fill", color: .purple, url: URL(string: "wigplay://quick/msg"))
+        ]
     }
 }

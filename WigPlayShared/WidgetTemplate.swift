@@ -137,7 +137,7 @@ extension WidgetGameTemplate {
         }
         .padding(6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .containerBackground(Color(.systemBackground), for: .widget)
         )
     }
 }

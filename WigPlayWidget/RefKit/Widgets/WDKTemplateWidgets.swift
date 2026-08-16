@@ -162,7 +162,7 @@ public struct WeatherContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 
@@ -221,7 +221,7 @@ public struct CalendarContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -299,7 +299,7 @@ public struct FitnessContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -348,7 +348,7 @@ public struct NewsContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -408,7 +408,7 @@ public struct SocialContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -488,7 +488,7 @@ public struct ProductivityContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -537,7 +537,7 @@ public struct EntertainmentContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -619,7 +619,7 @@ public struct FinanceContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -685,7 +685,7 @@ public struct HealthContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }
@@ -751,7 +751,7 @@ public struct TravelContentView: View {
             }
         }
         .padding(customization.padding)
-        .background(customization.backgroundColor)
+        .containerBackground(customization.backgroundColor, for: .widget)
         .cornerRadius(customization.cornerRadius)
     }
 }

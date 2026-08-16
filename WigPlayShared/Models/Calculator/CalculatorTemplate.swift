@@ -62,8 +62,7 @@ public struct CalculatorTemplate: WidgetGameTemplate {
 
     public func boardView(stateData: Data) -> AnyView {
         let state = (try? JSONDecoder().decode(CalcState.self, from: stateData)) ?? CalcState()
-        tapLogger.info("calc-boardView bytes=\(stateData.count) top='\(state.displayTop)' bottom='\(state.displayBottom)'")
-        return AnyView(CalculatorBoard(state: state))
+        return AnyView(CalculatorBoard(state: state).containerBackground(CalculatorTheme.bg, for: .widget))
     }
 }
 

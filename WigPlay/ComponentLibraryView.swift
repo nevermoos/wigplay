@@ -34,7 +34,7 @@ struct ComponentLibraryView: View {
                             Text("全部组件 · 共 \(WidgetCatalog.all.count) 个")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
-                            Text("游戏、交互与非游戏组件统一在此浏览与预览")
+                            Text("游戏、工具、信息与图表，长按桌面组件即可切换功能")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -137,15 +137,6 @@ private struct WidgetCard: View {
                 .clipped()
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(alignment: .topLeading) {
-                    Text(widget.category.displayName)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(widget.category.accent.opacity(0.85), in: Capsule())
-                        .foregroundColor(.white)
-                        .padding(8)
-                }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(widget.name)

@@ -130,6 +130,95 @@ public struct ActionIntent: AppIntent {
     }
 }
 
+/// 评分交互：持久化评分到 App Group 并刷新时间线，按钮点击后评分立即更新。
+public struct RatingIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Set Rating"
+
+    @Parameter(title: "Rating ID")
+    public var ratingId: String
+
+    @Parameter(title: "Rating")
+    public var rating: Int
+
+    public init() {}
+
+    public init(ratingId: String, rating: Int) {
+        self.ratingId = ratingId
+        self.rating = rating
+    }
+
+    public func perform() async throws -> some IntentResult {
+        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        defaults?.set(rating, forKey: "rating_\(ratingId)")
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+/// 计时器交互：在 App Group 中维护「剩余秒数 / 是否运行」状态，支持开始-暂停与重置。
+public struct TimerIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Control Timer"
+
+    @Parameter(title: "Timer ID")
+    public var timerId: String
+
+    @Parameter(title: "Action", default: "toggle")
+    public var action: String
+
+    public init() {}
+
+    public init(timerId: String, action: String) {
+        self.timerId = timerId
+        self.action = action
+    }
+
+    public func perform() async throws -> some IntentResult {
+        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let remainingKey = "timer_\(timerId)_remaining"
+        let runningKey = "timer_\(timerId)_running"
+        var remaining = defaults?.double(forKey: remainingKey) ?? 300
+        var running = defaults?.bool(forKey: runningKey) ?? false
+        if action == "reset" {
+            remaining = 300
+            running = false
+        } else {
+            running.toggle()
+        }
+        defaults?.set(remaining, forKey: remainingKey)
+        defaults?.set(running, forKey: runningKey)
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+/// 喝水交互：在 App Group 中累加/扣减饮水量，按钮点击后进度立即更新。
+public struct WaterIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Add Water"
+
+    @Parameter(title: "Tracker ID")
+    public var trackerId: String
+
+    @Parameter(title: "Delta")
+    public var delta: Double
+
+    public init() {}
+
+    public init(trackerId: String, delta: Double) {
+        self.trackerId = trackerId
+        self.delta = delta
+    }
+
+    public func perform() async throws -> some IntentResult {
+        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let key = "water_\(trackerId)"
+        let current = defaults?.double(forKey: key) ?? 750
+        let next = max(0, current + delta)
+        defaults?.set(next, forKey: key)
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
 // MARK: - 共享按钮样式
 /// 遵循 `ButtonStyle`（`.buttonStyle(_:)` 要求），按启用/按下状态渲染外观。
 public struct InteractiveWidgetButtonStyle: ButtonStyle {
@@ -425,14 +514,14 @@ public struct InteractiveTimerWidget: View {
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: timeRemaining)
             
             HStack(spacing: 12) {
-                Button(intent: ActionIntent(actionId: "\(timerId)_toggle")) {
+                Button(intent: TimerIntent(timerId: timerId, action: "toggle")) {
                     Image(systemName: isRunning ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.title)
+                    .font(.title)
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(.blue)
-                
-                Button(intent: ActionIntent(actionId: "\(timerId)_reset")) {
+
+                Button(intent: TimerIntent(timerId: timerId, action: "reset")) {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                         .font(.title)
                 }
@@ -540,32 +629,34 @@ public struct InteractiveRatingWidget: View {
     }
     
     public var body: some View {
-        VStack(spacing: 16) {
-            VStack(spacing: 4) {
+        VStack(spacing: 8) {
+            VStack(spacing: 2) {
                 Text(title)
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.caption2)
                         .foregroundColor(.secondary)
                 }
             }
-            
-            HStack(spacing: 8) {
+
+            HStack(spacing: 6) {
                 ForEach(1...maxRating, id: \.self) { star in
-                    Button(intent: ActionIntent(actionId: "\(ratingId)_rate_\(star)")) {
+                    Button(intent: RatingIntent(ratingId: ratingId, rating: star)) {
                         Image(systemName: star <= currentRating ? "star.fill" : "star")
                             .foregroundColor(star <= currentRating ? .yellow : .gray)
-                            .font(.title)
-                            .scaleEffect(star == currentRating ? 1.2 : 1.0)
+                            .font(.title3)
+                            .scaleEffect(star == currentRating ? 1.15 : 1.0)
                             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: currentRating)
                     }
                     .buttonStyle(.plain)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
-        .padding()
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
         .containerBackground(.fill.tertiary, for: .widget)
     }
 }
@@ -617,7 +708,7 @@ public struct InteractiveWaterWidget: View {
             }
             .frame(width: 80, height: 80)
             
-            Button(intent: ActionIntent(actionId: "\(trackerId)_add")) {
+            Button(intent: WaterIntent(trackerId: trackerId, delta: glassSize)) {
                 Image(systemName: "plus.circle.fill")
                     .font(.title)
             }

@@ -1,30 +1,22 @@
 import SwiftUI
 import WidgetKit
 
-/// 组件详情页：多尺寸预览、元信息展示，以及「使用」入口（实时活动可直接启动，其它组件给出添加到主屏指引）。
+/// 组件详情页：多尺寸预览、元信息展示，以及「使用」入口（给出添加到主屏 + 编辑切换功能的指引）。
 struct WidgetDetailView: View {
     let widget: CatalogWidget
     @State private var selectedFamily: WidgetFamily
     @State private var isFullscreen = false
-    @State private var didStart = false
 
     init(widget: CatalogWidget) {
         self.widget = widget
         _selectedFamily = State(initialValue: widget.supportedFamilies.first ?? .systemMedium)
     }
 
-    private var isLive: Bool { widget.category == .liveActivity }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                // 预览区
                 previewSection
-
-                // 信息区
                 infoSection
-
-                // 使用区
                 useSection
             }
             .padding(20)
@@ -38,14 +30,11 @@ struct WidgetDetailView: View {
     // MARK: 预览
     private var previewSection: some View {
         VStack(spacing: 14) {
-            if !isLive {
-                // 尺寸选择
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(widget.supportedFamilies, id: \.self) { family in
-                            FamilyChip(label: familyLabel(family), isSelected: selectedFamily == family) {
-                                selectedFamily = family
-                            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(widget.supportedFamilies, id: \.self) { family in
+                        FamilyChip(label: familyLabel(family), isSelected: selectedFamily == family) {
+                            selectedFamily = family
                         }
                     }
                 }
@@ -60,20 +49,17 @@ struct WidgetDetailView: View {
                     .background(previewBackground)
                     .clipShape(clipShape)
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
-                    .scaleEffect(isLive ? 1 : 1)
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
 
-            if !isLive {
-                Text("点击预览可全屏查看")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
+            Text("点击预览可全屏查看")
+                .font(.caption2)
+                .foregroundColor(.secondary)
         }
     }
 
-    private var previewSize: CGSize { isLive ? CGSize(width: 320, height: 96) : sizeFor(selectedFamily) }
+    private var previewSize: CGSize { sizeFor(selectedFamily) }
 
     private var previewBackground: some View {
         LinearGradient(
@@ -83,8 +69,7 @@ struct WidgetDetailView: View {
     }
 
     private var clipShape: some Shape {
-        if selectedFamily == .accessoryCircular { return AnyShape(Circle()) }
-        return AnyShape(RoundedRectangle(cornerRadius: 16))
+        AnyShape(RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: 信息
@@ -108,27 +93,19 @@ struct WidgetDetailView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(isLive ? "展示位置" : "支持的尺寸")
+                Text("支持的尺寸")
                     .font(.subheadline.bold())
-                if isLive {
-                    Label("灵动岛 / 锁屏实时活动", systemImage: "bolt.fill")
+                FlowLayout(spacing: 8) {
+                    ForEach(widget.supportedFamilies, id: \.self) { family in
+                        Label {
+                            Text(familyLabel(family))
+                        } icon: {
+                            Image(systemName: familyIcon(family))
+                        }
                         .font(.caption)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Color(.secondarySystemBackground), in: Capsule())
-                } else {
-                    FlowLayout(spacing: 8) {
-                        ForEach(widget.supportedFamilies, id: \.self) { family in
-                            Label {
-                                Text(familyLabel(family))
-                            } icon: {
-                                Image(systemName: familyIcon(family))
-                            }
-                            .font(.caption)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color(.secondarySystemBackground), in: Capsule())
-                        }
                     }
                 }
             }
@@ -147,46 +124,33 @@ struct WidgetDetailView: View {
     }
 
     // MARK: 使用
-    @ViewBuilder
     private var useSection: some View {
-        if isLive {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("使用")
-                    .font(.subheadline.bold())
-                Button {
-                    widget.startActivity?()
-                    didStart = true
-                } label: {
-                    Label("启动实时活动", systemImage: "bolt.fill")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("使用")
+                .font(.subheadline.bold())
+            VStack(alignment: .leading, spacing: 8) {
+                Label("在 iOS 主屏长按空白处进入编辑模式，点击左上角「+」。", systemImage: "plus.circle.fill")
+                Label("搜索 **WigPlay**，添加「WigPlay 组件」（大 / 中 / 小三选一）。", systemImage: "apps.ios")
+                Label("长按已添加的组件，点击「编辑组件」。", systemImage: "slider.horizontal.3")
+                Label("在「选择组件功能」中选中「\(widget.name)」即可。", systemImage: "checkmark.circle.fill")
+            }
+            .font(.callout)
+            .foregroundColor(.secondary)
+
+            if let playKind = widget.playKind {
+                NavigationLink(destination: GameHostView(kind: playKind)) {
+                    Label("在 App 内体验", systemImage: "gamecontroller.fill")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(widget.category.accent, in: RoundedRectangle(cornerRadius: 14))
                         .foregroundColor(.white)
                 }
-                .disabled(widget.startActivity == nil)
-                Text(didStart ? "已启动，可在灵动岛 / 锁屏查看实时活动。" : "点击后将向系统请求一个实时活动，您可以在支持的设备的灵动岛与锁屏上体验。")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                .buttonStyle(.plain)
             }
-            .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("使用")
-                    .font(.subheadline.bold())
-                HStack(spacing: 12) {
-                    Image(systemName: "plus.circle.fill")
-                        .foregroundColor(.green)
-                        .font(.title3)
-                    Text("在 iOS 主屏长按空白处进入编辑模式，点击左上角「+」，搜索 **WigPlay** 即可添加此组件到主屏幕。")
-                        .font(.callout)
-                        .foregroundColor(.secondary)
-                }
-            }
-            .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         }
+        .padding(16)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: 全屏
@@ -218,9 +182,6 @@ struct WidgetDetailView: View {
         case .systemSmall: return CGSize(width: 155, height: 155)
         case .systemMedium: return CGSize(width: 329, height: 155)
         case .systemLarge: return CGSize(width: 329, height: 345)
-        case .accessoryCircular: return CGSize(width: 76, height: 76)
-        case .accessoryRectangular: return CGSize(width: 176, height: 44)
-        case .accessoryInline: return CGSize(width: 200, height: 24)
         default: return CGSize(width: 329, height: 155)
         }
     }
@@ -230,9 +191,6 @@ struct WidgetDetailView: View {
         case .systemSmall: return "小"
         case .systemMedium: return "中"
         case .systemLarge: return "大"
-        case .accessoryCircular: return "圆形"
-        case .accessoryRectangular: return "矩形"
-        case .accessoryInline: return "线性"
         default: return "通用"
         }
     }
@@ -240,9 +198,6 @@ struct WidgetDetailView: View {
     private func familyIcon(_ family: WidgetFamily) -> String {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge: return "rectangle"
-        case .accessoryCircular: return "circle"
-        case .accessoryRectangular: return "rectangle.split.2x2"
-        case .accessoryInline: return "text.line"
         default: return "rectangle"
         }
     }

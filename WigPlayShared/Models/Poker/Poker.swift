@@ -57,6 +57,7 @@ public struct PokerTemplate: WidgetGameTemplate {
                     PokerLargeBoard(game: game, kind: kind, W: W, H: H)
                 }
             }
+            .containerBackground(Color(hex: 0x126B3E), for: .widget)
         )
     }
 }
@@ -599,7 +600,7 @@ private struct RaiseSliderView: View {
                     let frac = Double(k) / Double(segments - 1)
                     let amt = lo + Int(Double(span) * frac)
                     let filled = amt <= sliderValue
-                    Button(intent: WidgetTapIntent(kind: kind, action: .raiseTo, raiseValue: amt)) {
+                    Button(intent: WidgetTapIntent(kind: kind, action: .raiseTo, raiseValue: Double(amt))) {
                         Capsule()
                             .fill(filled ? FlatTheme.raiseText : Color.white.opacity(0.22))
                             .frame(width: segW, height: sliderH)
