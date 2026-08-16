@@ -12,7 +12,7 @@ struct WigPlayApp: App {
 
     var body: some Scene {
         WindowGroup {
-            GalleryView()
+            ComponentLibraryView()
         }
     }
 }
