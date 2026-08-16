@@ -77,7 +77,8 @@ struct WigPlayWidgetEntryView: View {
             if let template = TemplateRegistry.shared.template(for: entry.function.kind) {
                 template.boardView(stateData: entry.stateData)
             } else {
-                Color.clear
+                // 兜底视图也必须采用 containerBackground，否则 iOS 17+ 渲染空白。
+                TemplateUnavailableView()
             }
         // 信息
         case .weather: WeatherContentView(weatherData: WeatherData.sample, customization: .weather)
@@ -199,5 +200,23 @@ struct WigPlayWidgetEntryView: View {
             .init(id: "action_call", title: "通话", icon: "phone.fill", color: .orange, url: URL(string: "wigplay://quick/call")),
             .init(id: "action_msg", title: "消息", icon: "message.fill", color: .purple, url: URL(string: "wigplay://quick/msg"))
         ]
+    }
+}
+
+// MARK: - 模板缺失时的兜底视图
+/// 模板注册表查不到对应 kind 时显示，已采用 containerBackground，
+/// 保证任何路径都不会再触发 "Please adopt containerBackground API"。
+private struct TemplateUnavailableView: View {
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "puzzlepiece.extension")
+                .font(.title2)
+                .foregroundColor(.secondary)
+            Text("组件功能暂不可用")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .containerBackground(.fill.tertiary, for: .widget)
     }
 }
