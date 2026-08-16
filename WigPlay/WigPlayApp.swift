@@ -8,6 +8,9 @@ import SwiftUI
 struct WigPlayApp: App {
     init() {
         registerBuiltinTemplates()
+        // Seed example JSX scripts into the shared App Group on first launch so
+        // the script widget picker and library are never empty.
+        ScriptWidgetStore.ensureDefaultScripts()
     }
 
     var body: some Scene {

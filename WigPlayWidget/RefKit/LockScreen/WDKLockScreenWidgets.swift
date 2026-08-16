@@ -1,7 +1,6 @@
 // WDKLockScreenWidgets.swift
-// 迁移自 iOS-Widget-Development-Kit/Sources/LockScreen/LockScreenWidgets.swift
 // 锁屏小组件视图（circular / rectangular / inline / 电池 / 计时器 / 健身 / 倒计时 / 快捷操作）。
-// 原文件为自包含 SwiftUI 视图，无外部依赖。在 WDKWidgetRegistry 中被包装为
+// 文件为自包含 SwiftUI 视图，无外部依赖。在 WDKWidgetRegistry 中被包装为
 // accessoryCircular / accessoryRectangular / accessoryInline 真实 Widget 配置。
 
 import SwiftUI

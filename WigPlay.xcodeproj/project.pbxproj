@@ -64,6 +64,137 @@
 		SF2C10110DE344D929EB3C2E /* WigPlayShared/Models/Calculator/CalculatorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A146112CDB740FCA302F62 /* WigPlayShared/Models/Calculator/CalculatorModel.swift */; };
 		WI1B2C3D4E5F6A7B8C9D0E2F1 /* WigPlayWidget/InteractiveWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = WI1A2B3C4D5E6F7A8B9C0D2F0 /* WigPlayWidget/InteractiveWidgets.swift */; };
 		WI2B2C3D4E5F6A7B8C9D0E2F3 /* WigPlayWidget/InteractiveWidgetConfigurations.swift in Sources */ = {isa = PBXBuildFile; fileRef = WI2A2B3C4D5E6F7A8B9C0D2F2 /* WigPlayWidget/InteractiveWidgetConfigurations.swift */; };
+		A8FCCBC5715D20606A850342 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACEAC4FB435A710281DEBEE /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift */; };
+		1733750A157A1472BD5CA64B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACEAC4FB435A710281DEBEE /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift */; };
+		035DFED2D5B5A093E102F0E5 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CF184BF7416876EB2FAE26 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift */; };
+		34C5B95FAA079A6E4C9EB35F /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CF184BF7416876EB2FAE26 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift */; };
+		1B8475A5EBCE0FF6B2C62348 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CC4894E0646E0883773B6B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift */; };
+		0A5C1F26FD84523647D5D448 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CC4894E0646E0883773B6B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift */; };
+		E48C66A6EAFA724A537D809C /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A06587D7CB0D0F80E6F5D0 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift */; };
+		13390F15FB55926B637447E5 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A06587D7CB0D0F80E6F5D0 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift */; };
+		15DCF144FDEF72CC223FEA8B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C6EDC37ABA22C62374328B7 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift */; };
+		73E10B7875E60067F5E5FBA6 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C6EDC37ABA22C62374328B7 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift */; };
+		378CF18326B29E06D081A009 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEF4A419512F079752593BA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift */; };
+		D088331FE7813FE00F174096 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEF4A419512F079752593BA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift */; };
+		BD6BAC12053B5EC028164CBC /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8900F0DC2D5FCDB2E19466 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift */; };
+		2098E5B03FC7C1B2006B4B13 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8900F0DC2D5FCDB2E19466 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift */; };
+		1F86914FC91E187D9D50B91F /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D33B6785346F59A2661704 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift */; };
+		9AB657D1F66FDA5A2F86A544 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D33B6785346F59A2661704 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift */; };
+		81DEC33C47ACBC22BF259835 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEBE54AC21D88CC0681AD2AA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift */; };
+		37424AFCD24630C64B802F40 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEBE54AC21D88CC0681AD2AA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift */; };
+		C1879565BEC32AAC99D2FF6B /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02CC9F4F7602EF4EF0396220 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift */; };
+		DA712A744B211A5704EAB013 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02CC9F4F7602EF4EF0396220 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift */; };
+		116AE269474A9F3A5842F509 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A740BA05164CFF9603554BB7 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift */; };
+		99918127349A841AB6825689 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A740BA05164CFF9603554BB7 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift */; };
+		FE51D11C358409A1888206B1 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CEFC8ABA54F0426A90BAD0 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift */; };
+		116C5479ED3013DCAF75E4CD /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1CEFC8ABA54F0426A90BAD0 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift */; };
+		D9281E98C473F69E312BEAA1 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CB4F2A12A07B46E2D76161 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift */; };
+		36C48B981A319BAEFEDAD005 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CB4F2A12A07B46E2D76161 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift */; };
+		B8876223B825D13C155A26A3 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9931F562870BF7172727747 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift */; };
+		AC8EE81076E61A9D607A196D /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9931F562870BF7172727747 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift */; };
+		34E0C56C4D5001C3793CF71B /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C644427997CCCE5E07966E4 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift */; };
+		B90304E67DE7A106EA1ECA99 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C644427997CCCE5E07966E4 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift */; };
+		7B0C138360E68FE157E512F0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CADA2A3E85FE3319B31E9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift */; };
+		C5EEBD8C2A904EA57B413021 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CADA2A3E85FE3319B31E9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift */; };
+		61F4974649DBB6E19FA54262 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 045AAC1C23438EFBF5DBA5BB /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift */; };
+		DCE4E5D4D930840F71BFE0B2 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 045AAC1C23438EFBF5DBA5BB /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift */; };
+		39DB4CCCAA89CB1B34D1C0CC /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DDF0A88F7178873C0CF4A0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift */; };
+		F36D5541D712D2F98CA96D1F /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DDF0A88F7178873C0CF4A0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift */; };
+		1FAA9D43245919764B3E5463 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88CC823562987C1FE2426F31 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift */; };
+		58FDC9D5F7EE392FC9021034 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88CC823562987C1FE2426F31 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift */; };
+		FDE1C888B7AC47A15B5DD9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72A653BBF2E96F3C854C5E3 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift */; };
+		C1E6B90A1C1044ADF8B98E67 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72A653BBF2E96F3C854C5E3 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift */; };
+		8C96422E8C1136AB3D30711D /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34665D5CA5E3F72CB98FA6B7 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift */; };
+		A7690FB2652E5478EBA01322 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34665D5CA5E3F72CB98FA6B7 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift */; };
+		677D3AA6A4DC5880275CB39F /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF2175E0EEA3561FA3A2146 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift */; };
+		AB1383F6EECB6D65453259C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF2175E0EEA3561FA3A2146 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift */; };
+		AE3B03749A7F3BF3C586D3A3 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76B8A60CA5FCF67D60E0130 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift */; };
+		9A5C74EC611D20899368CB15 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76B8A60CA5FCF67D60E0130 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift */; };
+		FF5399D73E7FA47F5BD3E02A /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F717160F41FC46D134B43CD /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift */; };
+		274E73FC191F79BA78902C2B /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F717160F41FC46D134B43CD /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift */; };
+		8ECE4AA9E235C51E0DAC04D8 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFCB69A2011902B0A04480D2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift */; };
+		F189697FB9F504EC0F6634B1 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFCB69A2011902B0A04480D2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift */; };
+		890FAAFB196B34478950BBD1 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBA8CC93F1610F7F77953C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift */; };
+		DAD61D21F2C1A22DCC5556F6 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBA8CC93F1610F7F77953C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift */; };
+		B80687B2EE22FFEAC8A92750 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF45EFE26172CA9614C72508 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift */; };
+		1CDA96DBDBA9BA95A442B4B2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF45EFE26172CA9614C72508 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift */; };
+		C2FA7A0B965577320310BAAE /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96F8B120B00BDCA88DFFD4D /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift */; };
+		A3E093BA62E6FB2AB15D69E0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96F8B120B00BDCA88DFFD4D /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift */; };
+		AB9E919A215AC211847E7098 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DF0FED2D74DE27674E1AFD /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift */; };
+		EBE2138E99A72D99AB158D7C /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DF0FED2D74DE27674E1AFD /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift */; };
+		31BBCF46EEA3C38B9CD72A64 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB24BB192D5AFE87C756210 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift */; };
+		8570491E24CB6D6490772536 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB24BB192D5AFE87C756210 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift */; };
+		517B7D2FBA4E2606F9FE08C6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1706C64B500F859E9F6977EB /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift */; };
+		5FA58F0002F9A9F1017C240F /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1706C64B500F859E9F6977EB /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift */; };
+		4011632EFBCD7EEFD2241D72 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA988AEE3F7070EE27BFB940 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift */; };
+		488DF719FA320E7A83767089 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA988AEE3F7070EE27BFB940 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift */; };
+		4FEF76468A46EE891A5AF5F1 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A8D0C6A33F295F29ECF606 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift */; };
+		CEA862E741559217339625CF /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A8D0C6A33F295F29ECF606 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift */; };
+		0BFCBE1967EE8F9C06FD8125 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7779BAA665BE818D5DEDBC3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift */; };
+		0859C8C9C3C591330C5D9950 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7779BAA665BE818D5DEDBC3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift */; };
+		26018AC873A2194DE08F498F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A4EF3E44189DCE3A9B5053 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift */; };
+		08B54BC8461548E49D8F9D81 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A4EF3E44189DCE3A9B5053 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift */; };
+		62BF818F83B993D1B7D8D877 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1919BF13C93BD4C0A62E4FE2 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift */; };
+		CE90C9AD9158401372981E03 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1919BF13C93BD4C0A62E4FE2 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift */; };
+		10CDBDEEF77F1B79C2113E1A /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23701D710C26CC68460EE13F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift */; };
+		528E719207F1DEEC908BFDEE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23701D710C26CC68460EE13F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift */; };
+		46D8EF7F5C929D892009BA17 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBB9F49B50D5E4852306D71 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift */; };
+		9EB55C4D3A0BCB2900D89283 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBB9F49B50D5E4852306D71 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift */; };
+		427AD2547272DC80BA7681A6 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25AC308444F411E571888FB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift */; };
+		3DA98765B916D870FE3C19CA /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25AC308444F411E571888FB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift */; };
+		E12FBD642D584DDDE05C8801 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05992C33310B59A91154619 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift */; };
+		B471CFAA94FA41371EF6BC5C /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05992C33310B59A91154619 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift */; };
+		BE260AC7C225E002A2FCC347 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDABCCE7569516ACCC9339AE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift */; };
+		E734DB26E013817DEC09A4F9 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDABCCE7569516ACCC9339AE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift */; };
+		E4C5702F011A9E28D1EF2A4E /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1EFF9C7153F4C7AAF643B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift */; };
+		E6C6436B4436E26A293BB014 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1EFF9C7153F4C7AAF643B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift */; };
+		576471BC3187309FD9EB4875 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CABE400A2CEE3B1088A8DA8 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift */; };
+		1429383F6F0DF53EEE3FCBF3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CABE400A2CEE3B1088A8DA8 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift */; };
+		C694C11520743D0E140A7615 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239241F334A8A52CED82F765 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift */; };
+		3406F85FC1E13510B9962AC0 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239241F334A8A52CED82F765 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift */; };
+		93D32DEFD68A78D1ED4ABC37 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BBE47CA0BF72B9FD6CCB1D /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift */; };
+		F7B916672A581D8903483B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BBE47CA0BF72B9FD6CCB1D /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift */; };
+		443293E221A41C2AAE293BB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A9D7CB9664A51F91FE6F64 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift */; };
+		E0C8C590058608D8A9D42E14 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A9D7CB9664A51F91FE6F64 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift */; };
+		FAADF32E8B6CD89FEA379B93 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254A3C000C4C9B23BCD2E405 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift */; };
+		EF2A3E4A903C3DA407107871 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254A3C000C4C9B23BCD2E405 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift */; };
+		61DEAECEAA67663D824EC3CE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B3598DD41F2EE726D53D54 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift */; };
+		E8EA7F817030BA7EED00CF46 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B3598DD41F2EE726D53D54 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift */; };
+		FC7BB12B9D940B4A27A0133B /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C41EBA3B15F269A696C25CD4 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift */; };
+		AB8B19B8C2A9AA8655D63BF5 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C41EBA3B15F269A696C25CD4 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift */; };
+		68301730C3A4EDDD8185830C /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BFFB1215D655A01DD2D8376 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift */; };
+		AED83435FC75B91F68F4A20E /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BFFB1215D655A01DD2D8376 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift */; };
+		D3937BF4AFF45B52DADD5BF8 /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF925C340187F4AAB59ED1BA /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift */; };
+		748FD8FEB00C8C5E3525919E /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF925C340187F4AAB59ED1BA /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift */; };
+		B5CD233512345975F263C240 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36246ABB7B6066909182ACFF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift */; };
+		B36A7B790710104F17ECF61F /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36246ABB7B6066909182ACFF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift */; };
+		E125AA707021C9E20D3DDEDF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A37A4513760BC3846114F86 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift */; };
+		BC09F5C8E958742C004149A1 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A37A4513760BC3846114F86 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift */; };
+		D27BAA5CF8FC21952D9C0D15 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D8B2B1715E8A249FEF7EC7 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift */; };
+		341892B865B6A79D214F3A0F /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D8B2B1715E8A249FEF7EC7 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift */; };
+		4853171B5DF34979A9CD4E3E /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169520BEEA57CE9A451E3ED5 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift */; };
+		EA891F2A05B97783B7001A75 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169520BEEA57CE9A451E3ED5 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift */; };
+		76FAEB3580A6DA30E28A7C05 /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F9B04F2FF165E73043142F /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift */; };
+		56FD8E4ABF77CA603B604CBA /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F9B04F2FF165E73043142F /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift */; };
+		B73301DB92AEA1884AA912F4 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE81A7DE8ED8E58D72B2103 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift */; };
+		7E99602F818570718B8C9AD2 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE81A7DE8ED8E58D72B2103 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift */; };
+		8258B57FC314D6785AE8400D /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971626D30EE92ED77CB3EB4E /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift */; };
+		CEF4FDBBD8427F70CB209C26 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971626D30EE92ED77CB3EB4E /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift */; };
+		35A9AD23DC453FABFDE31915 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09C02AA88AF9E992CACE474 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift */; };
+		25F8DF18044857E0DAD8C257 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09C02AA88AF9E992CACE474 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift */; };
+		0C284CBC951A1B31B013058F /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 143989BABB3B51914406F4E8 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift */; };
+		BB1868309E04DBCFF707FA0C /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 143989BABB3B51914406F4E8 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift */; };
+		9DF3E71814BE5C61C6B6394D /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D506CB50F5550B9CFA64AC43 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift */; };
+		2297BD8497CB9C2119A31398 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D506CB50F5550B9CFA64AC43 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift */; };
+		90A9AB503A67B6FE6DE289BF /* WigPlay/ScriptEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC43DC6B5104E07138ACD12F /* WigPlay/ScriptEditorView.swift */; };
+		188949600A60AE718F3A7C98 /* WigPlay/ScriptLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB7439DFB280CF4E3E64D2E /* WigPlay/ScriptLibraryView.swift */; };
+		BD250FF8122B979427AD1495 /* WigPlayWidget/WigPlayScriptWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243BC8BBE7D47D13B214E6C9 /* WigPlayWidget/WigPlayScriptWidget.swift */; };
+		975062A7D801B9521C253732 /* WigPlayShared/ScriptRuntime/Resource/support.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FD4A8D0EA14609B4823E3FF0 /* WigPlayShared/ScriptRuntime/Resource/support.bundle */; };
+		AEE2D4B4F3BC6CC3E019BBF2 /* WigPlayShared/ScriptRuntime/Resource/support.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FD4A8D0EA14609B4823E3FF0 /* WigPlayShared/ScriptRuntime/Resource/support.bundle */; };
+
+		65FBC3F8CD82DC9A0B6875CB /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EDE9AF5C0C0F863A94EA33 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift */; };
+		D89A457F41EEBC4A6F55A784 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EDE9AF5C0C0F863A94EA33 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift */; };
+
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -131,6 +262,74 @@
 		PE066386D696D432C9C3BCD6 /* WigPlay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = WigPlay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		WI1A2B3C4D5E6F7A8B9C0D2F0 /* WigPlayWidget/InteractiveWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayWidget/InteractiveWidgets.swift; sourceTree = "<group>"; };
 		WI2A2B3C4D5E6F7A8B9C0D2F2 /* WigPlayWidget/InteractiveWidgetConfigurations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayWidget/InteractiveWidgetConfigurations.swift; sourceTree = "<group>"; };
+		4ACEAC4FB435A710281DEBEE /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift; sourceTree = "<group>"; };
+		D1CF184BF7416876EB2FAE26 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift; sourceTree = "<group>"; };
+		24CC4894E0646E0883773B6B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift; sourceTree = "<group>"; };
+		E1A06587D7CB0D0F80E6F5D0 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift; sourceTree = "<group>"; };
+		0C6EDC37ABA22C62374328B7 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift; sourceTree = "<group>"; };
+		0DEF4A419512F079752593BA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift; sourceTree = "<group>"; };
+		CD8900F0DC2D5FCDB2E19466 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift; sourceTree = "<group>"; };
+		F9D33B6785346F59A2661704 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift; sourceTree = "<group>"; };
+		FEBE54AC21D88CC0681AD2AA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift; sourceTree = "<group>"; };
+		02CC9F4F7602EF4EF0396220 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift; sourceTree = "<group>"; };
+		A740BA05164CFF9603554BB7 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift; sourceTree = "<group>"; };
+		B1CEFC8ABA54F0426A90BAD0 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Common/ScriptManager.swift; sourceTree = "<group>"; };
+		B8CB4F2A12A07B46E2D76161 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift; sourceTree = "<group>"; };
+		E9931F562870BF7172727747 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Common/ScriptModel.swift; sourceTree = "<group>"; };
+		2C644427997CCCE5E07966E4 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift; sourceTree = "<group>"; };
+		9CADA2A3E85FE3319B31E9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift; sourceTree = "<group>"; };
+		045AAC1C23438EFBF5DBA5BB /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift; sourceTree = "<group>"; };
+		92DDF0A88F7178873C0CF4A0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift; sourceTree = "<group>"; };
+		88CC823562987C1FE2426F31 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift; sourceTree = "<group>"; };
+		C72A653BBF2E96F3C854C5E3 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift; sourceTree = "<group>"; };
+		34665D5CA5E3F72CB98FA6B7 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift; sourceTree = "<group>"; };
+		CDF2175E0EEA3561FA3A2146 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift; sourceTree = "<group>"; };
+		C76B8A60CA5FCF67D60E0130 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift; sourceTree = "<group>"; };
+		1F717160F41FC46D134B43CD /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift; sourceTree = "<group>"; };
+		DFCB69A2011902B0A04480D2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift; sourceTree = "<group>"; };
+		8DBA8CC93F1610F7F77953C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift; sourceTree = "<group>"; };
+		BF45EFE26172CA9614C72508 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift; sourceTree = "<group>"; };
+		A96F8B120B00BDCA88DFFD4D /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift; sourceTree = "<group>"; };
+		68DF0FED2D74DE27674E1AFD /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift; sourceTree = "<group>"; };
+		6DB24BB192D5AFE87C756210 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift; sourceTree = "<group>"; };
+		1706C64B500F859E9F6977EB /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift; sourceTree = "<group>"; };
+		FA988AEE3F7070EE27BFB940 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift; sourceTree = "<group>"; };
+		40A8D0C6A33F295F29ECF606 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift; sourceTree = "<group>"; };
+		B7779BAA665BE818D5DEDBC3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift; sourceTree = "<group>"; };
+		05A4EF3E44189DCE3A9B5053 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift; sourceTree = "<group>"; };
+		1919BF13C93BD4C0A62E4FE2 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift; sourceTree = "<group>"; };
+		23701D710C26CC68460EE13F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift; sourceTree = "<group>"; };
+		CFBB9F49B50D5E4852306D71 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift; sourceTree = "<group>"; };
+		25AC308444F411E571888FB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift; sourceTree = "<group>"; };
+		E05992C33310B59A91154619 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift; sourceTree = "<group>"; };
+		CDABCCE7569516ACCC9339AE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift; sourceTree = "<group>"; };
+		E1EFF9C7153F4C7AAF643B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift; sourceTree = "<group>"; };
+		9CABE400A2CEE3B1088A8DA8 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift; sourceTree = "<group>"; };
+		239241F334A8A52CED82F765 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift; sourceTree = "<group>"; };
+		45BBE47CA0BF72B9FD6CCB1D /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift; sourceTree = "<group>"; };
+		B3A9D7CB9664A51F91FE6F64 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift; sourceTree = "<group>"; };
+		254A3C000C4C9B23BCD2E405 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift; sourceTree = "<group>"; };
+		26B3598DD41F2EE726D53D54 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift; sourceTree = "<group>"; };
+		C41EBA3B15F269A696C25CD4 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift; sourceTree = "<group>"; };
+		4BFFB1215D655A01DD2D8376 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift; sourceTree = "<group>"; };
+		FF925C340187F4AAB59ED1BA /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift; sourceTree = "<group>"; };
+		36246ABB7B6066909182ACFF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift; sourceTree = "<group>"; };
+		1A37A4513760BC3846114F86 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift; sourceTree = "<group>"; };
+		B6D8B2B1715E8A249FEF7EC7 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift; sourceTree = "<group>"; };
+		169520BEEA57CE9A451E3ED5 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift; sourceTree = "<group>"; };
+		07F9B04F2FF165E73043142F /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift; sourceTree = "<group>"; };
+		FAE81A7DE8ED8E58D72B2103 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/MineRingView.swift; sourceTree = "<group>"; };
+		971626D30EE92ED77CB3EB4E /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift; sourceTree = "<group>"; };
+		F09C02AA88AF9E992CACE474 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift; sourceTree = "<group>"; };
+		143989BABB3B51914406F4E8 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift; sourceTree = "<group>"; };
+		D506CB50F5550B9CFA64AC43 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift; sourceTree = "<group>"; };
+		FC43DC6B5104E07138ACD12F /* WigPlay/ScriptEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlay/ScriptEditorView.swift; sourceTree = "<group>"; };
+		5CB7439DFB280CF4E3E64D2E /* WigPlay/ScriptLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlay/ScriptLibraryView.swift; sourceTree = "<group>"; };
+		243BC8BBE7D47D13B214E6C9 /* WigPlayWidget/WigPlayScriptWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayWidget/WigPlayScriptWidget.swift; sourceTree = "<group>"; };
+		FD4A8D0EA14609B4823E3FF0 /* WigPlayShared/ScriptRuntime/Resource/support.bundle */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WigPlayShared/ScriptRuntime/Resource/support.bundle; sourceTree = "<group>"; };
+
+		A2EDE9AF5C0C0F863A94EA33 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WigPlayShared/ScriptRuntime/Util/MiniJSON.swift; sourceTree = "<group>"; };
+
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -147,8 +346,10 @@
 				FDB301D3CD1CC4B12975ACDB /* WigPlay/WigPlayApp.swift */,
 				F582D118CE2B94C708DEA84A /* WigPlay/Info.plist */,
 				FA7636BD2DB6D4F02B3BC1AB /* WigPlay/WigPlay.entitlements */,
-			);
-			name = WigPlay;
+				FC43DC6B5104E07138ACD12F /* WigPlay/ScriptEditorView.swift */,
+				5CB7439DFB280CF4E3E64D2E /* WigPlay/ScriptLibraryView.swift */,
+				);
+				name = WigPlay;
 			sourceTree = "<group>";
 		};
 		G5D02629E03BB4FA4AEF591A = {
@@ -178,6 +379,69 @@
 				F368CACA4136E4E7F91D8BC4 /* WigPlayShared/WidgetTemplate.swift */,
 				F9A146112CDB740FCA302F62 /* WigPlayShared/Models/Calculator/CalculatorModel.swift */,
 				FB1891F2A18C0435985F887C /* WigPlayShared/Models/Calculator/CalculatorTemplate.swift */,
+				4ACEAC4FB435A710281DEBEE /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift */,
+				D1CF184BF7416876EB2FAE26 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift */,
+				24CC4894E0646E0883773B6B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift */,
+				E1A06587D7CB0D0F80E6F5D0 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift */,
+				0C6EDC37ABA22C62374328B7 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift */,
+				0DEF4A419512F079752593BA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift */,
+				CD8900F0DC2D5FCDB2E19466 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift */,
+				F9D33B6785346F59A2661704 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift */,
+				FEBE54AC21D88CC0681AD2AA /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift */,
+				02CC9F4F7602EF4EF0396220 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift */,
+				A740BA05164CFF9603554BB7 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift */,
+				B1CEFC8ABA54F0426A90BAD0 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift */,
+				B8CB4F2A12A07B46E2D76161 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift */,
+				E9931F562870BF7172727747 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift */,
+				2C644427997CCCE5E07966E4 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift */,
+				9CADA2A3E85FE3319B31E9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift */,
+				045AAC1C23438EFBF5DBA5BB /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift */,
+				92DDF0A88F7178873C0CF4A0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift */,
+				88CC823562987C1FE2426F31 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift */,
+				C72A653BBF2E96F3C854C5E3 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift */,
+				34665D5CA5E3F72CB98FA6B7 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift */,
+				CDF2175E0EEA3561FA3A2146 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift */,
+				C76B8A60CA5FCF67D60E0130 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift */,
+				1F717160F41FC46D134B43CD /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift */,
+				DFCB69A2011902B0A04480D2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift */,
+				8DBA8CC93F1610F7F77953C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift */,
+				BF45EFE26172CA9614C72508 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift */,
+				A96F8B120B00BDCA88DFFD4D /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift */,
+				68DF0FED2D74DE27674E1AFD /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift */,
+				6DB24BB192D5AFE87C756210 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift */,
+				1706C64B500F859E9F6977EB /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift */,
+				FA988AEE3F7070EE27BFB940 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift */,
+				40A8D0C6A33F295F29ECF606 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift */,
+				B7779BAA665BE818D5DEDBC3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift */,
+				05A4EF3E44189DCE3A9B5053 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift */,
+				1919BF13C93BD4C0A62E4FE2 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift */,
+				23701D710C26CC68460EE13F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift */,
+				CFBB9F49B50D5E4852306D71 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift */,
+				25AC308444F411E571888FB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift */,
+				E05992C33310B59A91154619 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift */,
+				CDABCCE7569516ACCC9339AE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift */,
+				E1EFF9C7153F4C7AAF643B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift */,
+				9CABE400A2CEE3B1088A8DA8 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift */,
+				239241F334A8A52CED82F765 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift */,
+				45BBE47CA0BF72B9FD6CCB1D /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift */,
+				B3A9D7CB9664A51F91FE6F64 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift */,
+				254A3C000C4C9B23BCD2E405 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift */,
+				26B3598DD41F2EE726D53D54 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift */,
+				C41EBA3B15F269A696C25CD4 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift */,
+				4BFFB1215D655A01DD2D8376 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift */,
+				FF925C340187F4AAB59ED1BA /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift */,
+				36246ABB7B6066909182ACFF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift */,
+				1A37A4513760BC3846114F86 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift */,
+				B6D8B2B1715E8A249FEF7EC7 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift */,
+				169520BEEA57CE9A451E3ED5 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift */,
+				07F9B04F2FF165E73043142F /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift */,
+				FAE81A7DE8ED8E58D72B2103 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift */,
+				971626D30EE92ED77CB3EB4E /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift */,
+				F09C02AA88AF9E992CACE474 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift */,
+				143989BABB3B51914406F4E8 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift */,
+				D506CB50F5550B9CFA64AC43 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift */,
+				FD4A8D0EA14609B4823E3FF0 /* WigPlayShared/ScriptRuntime/Resource/support.bundle */,
+				A2EDE9AF5C0C0F863A94EA33 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift */,
 			);
 			name = WigPlayShared;
 			sourceTree = "<group>";
@@ -192,6 +456,7 @@
 				R3F2C3D4E5F60718293A4B70 /* RefKit */,
 				F01E7B0DA9D4741ED9E74402 /* WigPlayWidget/Info.plist */,
 				F8A63A89D97294F23900B3E2 /* WigPlayWidget/WigPlayWidget.entitlements */,
+				243BC8BBE7D47D13B214E6C9 /* WigPlayWidget/WigPlayScriptWidget.swift */,
 			);
 			name = WigPlayWidget;
 			sourceTree = "<group>";
@@ -228,6 +493,7 @@
 			buildConfigurationList = C531601ED3F83471B9CC604E /* Build configuration list for PBXNativeTarget "WigPlayWidget" */;
 			buildPhases = (
 				B4332B194FAF1482E883EE49 /* Sources */,
+			B7DAA621C8B92A7A469E20E9 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -298,7 +564,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				B6A7B8C9D0E1F2A3B4C5D6E7 /* WigPlay/Assets.xcassets in Resources */,
-			);
+				975062A7D801B9521C253732 /* WigPlayShared/ScriptRuntime/Resource/support.bundle in Resources */,			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7DAA621C8B92A7A469E20E9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AEE2D4B4F3BC6CC3E019BBF2 /* WigPlayShared/ScriptRuntime/Resource/support.bundle in Resources */,			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -334,6 +607,69 @@
 				B3B2C3D4E5F60718293A4B61 /* WigPlayWidget/RefKit/Gallery/WDKWidgetGallery.swift in Sources */,
 				B3B2C3D4E5F60718293A4B62 /* WigPlayWidget/RefKit/Widgets/WDKTemplateWidgets.swift in Sources */,
 				B3B2C3D4E5F60718293A4B63 /* WigPlayWidget/WDKWidgetRegistry.swift in Sources */,
+				1733750A157A1472BD5CA64B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift in Sources */,
+				34C5B95FAA079A6E4C9EB35F /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift in Sources */,
+				0A5C1F26FD84523647D5D448 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift in Sources */,
+				13390F15FB55926B637447E5 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift in Sources */,
+				73E10B7875E60067F5E5FBA6 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift in Sources */,
+				D088331FE7813FE00F174096 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift in Sources */,
+				2098E5B03FC7C1B2006B4B13 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift in Sources */,
+				9AB657D1F66FDA5A2F86A544 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift in Sources */,
+				37424AFCD24630C64B802F40 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift in Sources */,
+				DA712A744B211A5704EAB013 /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift in Sources */,
+				99918127349A841AB6825689 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift in Sources */,
+				116C5479ED3013DCAF75E4CD /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift in Sources */,
+				36C48B981A319BAEFEDAD005 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift in Sources */,
+				AC8EE81076E61A9D607A196D /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift in Sources */,
+				B90304E67DE7A106EA1ECA99 /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift in Sources */,
+				C5EEBD8C2A904EA57B413021 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift in Sources */,
+				DCE4E5D4D930840F71BFE0B2 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift in Sources */,
+				F36D5541D712D2F98CA96D1F /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift in Sources */,
+				58FDC9D5F7EE392FC9021034 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift in Sources */,
+				C1E6B90A1C1044ADF8B98E67 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift in Sources */,
+				A7690FB2652E5478EBA01322 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift in Sources */,
+				AB1383F6EECB6D65453259C9 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift in Sources */,
+				9A5C74EC611D20899368CB15 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift in Sources */,
+				274E73FC191F79BA78902C2B /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift in Sources */,
+				F189697FB9F504EC0F6634B1 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift in Sources */,
+				DAD61D21F2C1A22DCC5556F6 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift in Sources */,
+				1CDA96DBDBA9BA95A442B4B2 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift in Sources */,
+				A3E093BA62E6FB2AB15D69E0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift in Sources */,
+				EBE2138E99A72D99AB158D7C /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift in Sources */,
+				8570491E24CB6D6490772536 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift in Sources */,
+				5FA58F0002F9A9F1017C240F /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift in Sources */,
+				488DF719FA320E7A83767089 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift in Sources */,
+				CEA862E741559217339625CF /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift in Sources */,
+				0859C8C9C3C591330C5D9950 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift in Sources */,
+				08B54BC8461548E49D8F9D81 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift in Sources */,
+				CE90C9AD9158401372981E03 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift in Sources */,
+				528E719207F1DEEC908BFDEE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift in Sources */,
+				9EB55C4D3A0BCB2900D89283 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift in Sources */,
+				3DA98765B916D870FE3C19CA /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift in Sources */,
+				B471CFAA94FA41371EF6BC5C /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift in Sources */,
+				E734DB26E013817DEC09A4F9 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift in Sources */,
+				E6C6436B4436E26A293BB014 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift in Sources */,
+				1429383F6F0DF53EEE3FCBF3 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift in Sources */,
+				3406F85FC1E13510B9962AC0 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift in Sources */,
+				F7B916672A581D8903483B42 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift in Sources */,
+				E0C8C590058608D8A9D42E14 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift in Sources */,
+				EF2A3E4A903C3DA407107871 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift in Sources */,
+				E8EA7F817030BA7EED00CF46 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift in Sources */,
+				AB8B19B8C2A9AA8655D63BF5 /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift in Sources */,
+				AED83435FC75B91F68F4A20E /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift in Sources */,
+				748FD8FEB00C8C5E3525919E /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift in Sources */,
+				B36A7B790710104F17ECF61F /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift in Sources */,
+				BC09F5C8E958742C004149A1 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift in Sources */,
+				341892B865B6A79D214F3A0F /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift in Sources */,
+				EA891F2A05B97783B7001A75 /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift in Sources */,
+				56FD8E4ABF77CA603B604CBA /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift in Sources */,
+				7E99602F818570718B8C9AD2 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift in Sources */,
+				CEF4FDBBD8427F70CB209C26 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift in Sources */,
+				25F8DF18044857E0DAD8C257 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift in Sources */,
+				BB1868309E04DBCFF707FA0C /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift in Sources */,
+				2297BD8497CB9C2119A31398 /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift in Sources */,
+				BD250FF8122B979427AD1495 /* WigPlayWidget/WigPlayScriptWidget.swift in Sources */,
+				D89A457F41EEBC4A6F55A784 /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -370,6 +706,70 @@
 				2B3C4D5E6F7A8B9C0D2E3F44 /* WigPlay/ComponentLibraryView.swift in Sources */,
 				2B3C4D5E6F7A8B9C0D2E3F46 /* WigPlay/WidgetDetailView.swift in Sources */,
 				2B3C4D5E6F7A8B9C0D2E3F48 /* WigPlay/GamesListView.swift in Sources */,
+				A8FCCBC5715D20606A850342 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeConsole.swift in Sources */,
+				035DFED2D5B5A093E102F0E5 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeDevice.swift in Sources */,
+				1B8475A5EBCE0FF6B2C62348 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFetch.swift in Sources */,
+				E48C66A6EAFA724A537D809C /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeFile.swift in Sources */,
+				15DCF144FDEF72CC223FEA8B /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeHealth.swift in Sources */,
+				378CF18326B29E06D081A009 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeLocation.swift in Sources */,
+				BD6BAC12053B5EC028164CBC /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimePromise.swift in Sources */,
+				1F86914FC91E187D9D50B91F /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeStorage.swift in Sources */,
+				81DEC33C47ACBC22BF259835 /* WigPlayShared/ScriptRuntime/API/ScriptWidgetRuntimeSystem.swift in Sources */,
+				C1879565BEC32AAC99D2FF6B /* WigPlayShared/ScriptRuntime/AppIntents/ButtonActionAppIntent.swift in Sources */,
+				116AE269474A9F3A5842F509 /* WigPlayShared/ScriptRuntime/AppIntents/ReloadWidgetAppIntent.swift in Sources */,
+				FE51D11C358409A1888206B1 /* WigPlayShared/ScriptRuntime/Common/ScriptManager.swift in Sources */,
+				D9281E98C473F69E312BEAA1 /* WigPlayShared/ScriptRuntime/Common/ScriptMetadata.swift in Sources */,
+				B8876223B825D13C155A26A3 /* WigPlayShared/ScriptRuntime/Common/ScriptModel.swift in Sources */,
+				34E0C56C4D5001C3793CF71B /* WigPlayShared/ScriptRuntime/Common/ScriptWidgetPackage.swift in Sources */,
+				7B0C138360E68FE157E512F0 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/ScriptWidgetAttributeAnimationModifier.swift in Sources */,
+				61F4974649DBB6E19FA54262 /* WigPlayShared/ScriptRuntime/Component/Attributes/Animation/SwingAnimationModifier.swift in Sources */,
+				39DB4CCCAA89CB1B34D1C0CC /* WigPlayShared/ScriptRuntime/Component/Attributes/Debug/ScriptWidgetAttributeDebugModeModifier.swift in Sources */,
+				1FAA9D43245919764B3E5463 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotation3DEffectModifier.swift in Sources */,
+				FDE1C888B7AC47A15B5DD9D6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeRotationEffectModifier.swift in Sources */,
+				8C96422E8C1136AB3D30711D /* WigPlayShared/ScriptRuntime/Component/Attributes/Effect/ScriptWidgetAttributeShadowModifier.swift in Sources */,
+				677D3AA6A4DC5880275CB39F /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeBackgroundModifier.swift in Sources */,
+				AE3B03749A7F3BF3C586D3A3 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeClippedModifier.swift in Sources */,
+				FF5399D73E7FA47F5BD3E02A /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeCornerRadiusModifier.swift in Sources */,
+				8ECE4AA9E235C51E0DAC04D8 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeFrameModifier.swift in Sources */,
+				890FAAFB196B34478950BBD1 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributeOpacityModifier.swift in Sources */,
+				B80687B2EE22FFEAC8A92750 /* WigPlayShared/ScriptRuntime/Component/Attributes/General/ScriptWidgetAttributePaddingModifier.swift in Sources */,
+				C2FA7A0B965577320310BAAE /* WigPlayShared/ScriptRuntime/Component/Attributes/Image/ScriptWidgetAttributeImageModifier.swift in Sources */,
+				AB9E919A215AC211847E7098 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeGeneral.swift in Sources */,
+				31BBCF46EEA3C38B9CD72A64 /* WigPlayShared/ScriptRuntime/Component/Attributes/ScriptWidgetAttributeText.swift in Sources */,
+				517B7D2FBA4E2606F9FE08C6 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeFontModifier.swift in Sources */,
+				4011632EFBCD7EEFD2241D72 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeForegroundModifier.swift in Sources */,
+				4FEF76468A46EE891A5AF5F1 /* WigPlayShared/ScriptRuntime/Component/Attributes/Text/ScriptWidgetAttributeTextAlignmentModifier.swift in Sources */,
+				0BFCBE1967EE8F9C06FD8125 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagButton.swift in Sources */,
+				26018AC873A2194DE08F498F /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagChart.swift in Sources */,
+				62BF818F83B993D1B7D8D877 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagDate.swift in Sources */,
+				10CDBDEEF77F1B79C2113E1A /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagExtras.swift in Sources */,
+				46D8EF7F5C929D892009BA17 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGauge.swift in Sources */,
+				427AD2547272DC80BA7681A6 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGif.swift in Sources */,
+				E12FBD642D584DDDE05C8801 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagGrid.swift in Sources */,
+				BE260AC7C225E002A2FCC347 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagImage.swift in Sources */,
+				E4C5702F011A9E28D1EF2A4E /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagLink.swift in Sources */,
+				576471BC3187309FD9EB4875 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagShape.swift in Sources */,
+				C694C11520743D0E140A7615 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagSpacer.swift in Sources */,
+				93D32DEFD68A78D1ED4ABC37 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagStack.swift in Sources */,
+				443293E221A41C2AAE293BB4 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagText.swift in Sources */,
+				FAADF32E8B6CD89FEA379B93 /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagToggle.swift in Sources */,
+				61DEAECEAA67663D824EC3CE /* WigPlayShared/ScriptRuntime/Component/Elements/ScriptWidgetElementTagZStack.swift in Sources */,
+				FC7BB12B9D940B4A27A0133B /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetElementView.swift in Sources */,
+				68301730C3A4EDDD8185830C /* WigPlayShared/ScriptRuntime/Component/ScriptWidgetRuntimeElement.swift in Sources */,
+				D3937BF4AFF45B52DADD5BF8 /* WigPlayShared/ScriptRuntime/Runtime/DeepLinkDefine.swift in Sources */,
+				B5CD233512345975F263C240 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetAppState.swift in Sources */,
+				E125AA707021C9E20D3DDEDF /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRunningState.swift in Sources */,
+				D27BAA5CF8FC21952D9C0D15 /* WigPlayShared/ScriptRuntime/Runtime/ScriptWidgetRuntime.swift in Sources */,
+				4853171B5DF34979A9CD4E3E /* WigPlayShared/ScriptRuntime/ScriptWidgetStore.swift in Sources */,
+				76FAEB3580A6DA30E28A7C05 /* WigPlayShared/ScriptRuntime/Util/MineGaugeView.swift in Sources */,
+				B73301DB92AEA1884AA912F4 /* WigPlayShared/ScriptRuntime/Util/MineRingView.swift in Sources */,
+				8258B57FC314D6785AE8400D /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementColor.swift in Sources */,
+				35A9AD23DC453FABFDE31915 /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementGradient.swift in Sources */,
+				0C284CBC951A1B31B013058F /* WigPlayShared/ScriptRuntime/Util/ScriptWidgetElementPoint.swift in Sources */,
+				9DF3E71814BE5C61C6B6394D /* WigPlayShared/ScriptRuntime/WigPlayScriptWidgetSupport.swift in Sources */,
+				90A9AB503A67B6FE6DE289BF /* WigPlay/ScriptEditorView.swift in Sources */,
+				188949600A60AE718F3A7C98 /* WigPlay/ScriptLibraryView.swift in Sources */,
+				65FBC3F8CD82DC9A0B6875CB /* WigPlayShared/ScriptRuntime/Util/MiniJSON.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

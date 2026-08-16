@@ -189,11 +189,11 @@ struct WigPlayWidgetEntryView: View {
 
     // MARK: 交互组件状态
     private var interactiveDefaults: UserDefaults? {
-        UserDefaults(suiteName: "group.com.wigplay")
+        UserDefaults(suiteName: "group.com.lulujiang")
     }
 
     private static var demoTasks: [InteractiveTaskListWidget.Task] {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         let demos: [(id: String, title: String, priority: InteractiveTaskListWidget.Task.Priority)] = [
             ("task_1", "阅读 10 分钟", .low),
             ("task_2", "健身打卡", .medium),
@@ -211,7 +211,7 @@ struct WigPlayWidgetEntryView: View {
     }
 
     private static var demoHabits: [InteractiveHabitWidget.Habit] {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         let today = 6
         let demos: [(id: String, name: String, icon: String, color: Color)] = [
             ("habit_water", "喝水", "drop.fill", .cyan),

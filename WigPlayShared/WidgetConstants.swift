@@ -214,7 +214,7 @@ public enum WidgetConstants {
 
     /// App Group suite name. Both targets must enable this App Group in their
     /// entitlements so they can read/write the same `UserDefaults` container.
-    public static let appGroupID = "group.com.wigplay"
+    public static let appGroupID = "group.com.lulujiang"
 
     /// The single WidgetKit kind exposed by the framework. Which *template*
     /// is currently shown is selected at runtime via the shared store, so the

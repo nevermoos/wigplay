@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// 首页组件库：展示已迁移的全部小组件，支持搜索、分类筛选与点击查看详情。
+/// 首页组件库：展示全部小组件，支持搜索、分类筛选与点击查看详情。
 struct ComponentLibraryView: View {
     @State private var searchText: String = ""
     @State private var selectedCategory: WidgetCategory? = nil
@@ -40,6 +40,15 @@ struct ComponentLibraryView: View {
                         }
                         Spacer()
                     }
+                    .padding(.horizontal, 16)
+
+                    // 脚本工坊入口：用 JS 自定义小组件
+                    NavigationLink {
+                        ScriptLibraryView()
+                    } label: {
+                        ScriptWorkshopEntryCard()
+                    }
+                    .buttonStyle(.plain)
                     .padding(.horizontal, 16)
 
                     // 分类筛选

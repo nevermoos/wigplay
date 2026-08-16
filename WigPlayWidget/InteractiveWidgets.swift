@@ -1,10 +1,9 @@
 // InteractiveWidgets.swift
-// 迁移自 iOS-Widget-Development-Kit (Sources/Interactive/InteractiveWidgets.swift)
 //
 // 本文件包含该开发套件中全部交互式小组件的源码：可复用的 SwiftUI 视图、
-// 配套 AppIntent、交互协议及按钮样式。迁移时仅将 App Group 从原来的
-// "group.widget.interactive" 调整为 wigplay 工程使用的 "group.com.wigplay"，
-// 其余交互逻辑、动画、数据共享与用户交互行为保持与原套件完全一致。
+// 配套 AppIntent、交互协议及按钮样式。仅将 App Group 从原来的
+// "group.widget.interactive" 调整为 wigplay 工程使用的 "group.com.lulujiang"，
+// 其余交互逻辑、动画、数据共享与用户交互行为保持一致。
 //
 // 该文件仅编译进 WigPlayWidget（小组件扩展）Target。
 
@@ -43,7 +42,7 @@ public struct ToggleIntent: AppIntent {
     }
     
     public func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         defaults?.set(newState, forKey: "toggle_\(itemId)")
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
@@ -68,7 +67,7 @@ public struct IncrementIntent: AppIntent {
     }
     
     public func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         let current = defaults?.integer(forKey: "counter_\(counterId)") ?? 0
         defaults?.set(current + delta, forKey: "counter_\(counterId)")
         WidgetCenter.shared.reloadAllTimelines()
@@ -100,7 +99,7 @@ public struct RefreshWidgetIntent: AppIntent {
 }
 
 /// 通用动作交互：发送本地通知（在扩展进程内广播），不持久化状态，
-/// 与原套件行为保持一致。
+/// 行为保持一致。
 public struct ActionIntent: AppIntent {
     public static var title: LocalizedStringResource = "Widget Action"
     
@@ -109,7 +108,7 @@ public struct ActionIntent: AppIntent {
     
     // 注：AppIntents 的 @Parameter 不支持 [String: String] 字典类型（不符合 _IntentValue）。
     // 由于所有调用点均只传入 actionId，parameters 仅作内部携带用，故改为普通存储属性，
-    // 不参与意图序列化，保持与原套件一致的通知广播行为。
+    // 不参与意图序列化，保持通知广播行为一致。
     public var parameters: [String: String] = [:]
     
     public init() {}
@@ -148,7 +147,7 @@ public struct RatingIntent: AppIntent {
     }
 
     public func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         defaults?.set(rating, forKey: "rating_\(ratingId)")
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
@@ -173,7 +172,7 @@ public struct TimerIntent: AppIntent {
     }
 
     public func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         let remainingKey = "timer_\(timerId)_remaining"
         let runningKey = "timer_\(timerId)_running"
         var remaining = defaults?.double(forKey: remainingKey) ?? 300
@@ -209,7 +208,7 @@ public struct WaterIntent: AppIntent {
     }
 
     public func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: "group.com.wigplay")
+        let defaults = UserDefaults(suiteName: "group.com.lulujiang")
         let key = "water_\(trackerId)"
         let current = defaults?.double(forKey: key) ?? 750
         let next = max(0, current + delta)

@@ -1,6 +1,5 @@
 // WDKWidgetGallery.swift
-// 迁移自 iOS-Widget-Development-Kit/Sources/WidgetDevelopmentKit/Templates/WidgetGallery.swift
-// 组件库中的两个示例小组件视图（加密货币 / 健身）。原文件自包含，无外部依赖。
+// 组件库中的两个示例小组件视图（加密货币 / 健身），文件自包含，无外部依赖。
 
 import SwiftUI
 

@@ -1,7 +1,6 @@
 // WDKCharts.swift
-// 迁移自 iOS-Widget-Development-Kit/Sources/Charts/WidgetCharts.swift
 // 9 个图表小组件视图（柱/折线/迷你图/饼/进度环/多线/统计/横向柱/活动）。
-// 原文件为自包含 SwiftUI 视图，无外部依赖，仅将源文件名统一到 RefKit 目录。
+// 文件为自包含 SwiftUI 视图，无外部依赖。
 // 这些视图在 WDKWidgetRegistry 中被包装为真实 Widget 配置以便上屏。
 
 import SwiftUI

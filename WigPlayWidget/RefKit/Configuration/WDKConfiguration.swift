@@ -1,14 +1,10 @@
 // WDKConfiguration.swift
-// 迁移自 iOS-Widget-Development-Kit 的以下源（已统一到 RefKit/Configuration）：
-//   - Sources/Configuration/WidgetConfiguration.swift  （配置选项 / 配色 / 刷新 / 配置存储 / 深链 / 迁移 / Color hex 扩展）
-//   - Sources/WidgetDevelopmentKit/Core/WidgetCore.swift（WidgetDevKit 版本信息 + WidgetDataSource 协议）
-//
-// 重要：参考工程中 Sources/Widgets 所依赖的 WidgetConfiguration / WidgetDefinition /
+// 重要：原 Sources/Widgets 所依赖的 WidgetConfiguration / WidgetDefinition /
 // WidgetType / WidgetCustomization / WidgetSettings 在编译源中并未统一定义（仅在文档里），
 // 且 Core/WidgetCore.swift 的 WidgetConfiguration 与 WidgetTemplate.swift 的用法冲突，
 // 无法直接编译。此处重建一套命名空间为 WDK 的一致配置模型（WDKWidgetConfiguration 等），
 // 既消除冲突，又让模板小组件可以正确编译。App Group 由 group.widget.configuration 改为
-// wigplay 的 group.com.wigplay。
+// wigplay 的 group.com.lulujiang。
 
 import SwiftUI
 import WidgetKit
@@ -89,7 +85,7 @@ public struct WDKWidgetConfiguration {
     }
 }
 
-// MARK: - Widget Development Kit 元信息 + 数据源协议（来自 Core/WidgetCore.swift）
+// MARK: - 元信息 + 数据源协议
 public enum WidgetDevKit {
     public static let version = "1.0.0"
     public static let buildNumber = "100"
@@ -177,12 +173,12 @@ public struct RefreshIntervalConfiguration {
     public static let `default` = RefreshIntervalConfiguration()
 }
 
-// MARK: - Configuration Storage（App Group 适配为 wigplay 的 group.com.wigplay）
+// MARK: - Configuration Storage（App Group 适配为 wigplay 的 group.com.lulujiang）
 public actor WidgetConfigurationStorage {
     private let userDefaults: UserDefaults?
 
     public init() {
-        self.userDefaults = UserDefaults(suiteName: "group.com.wigplay")
+        self.userDefaults = UserDefaults(suiteName: "group.com.lulujiang")
     }
 
     public func save(_ config: WidgetConfigurationOptions, for key: String) async {

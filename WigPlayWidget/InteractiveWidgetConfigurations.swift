@@ -1,15 +1,14 @@
 // InteractiveWidgetConfigurations.swift
-// 迁移自 iOS-Widget-Development-Kit 的交互式小组件套件。
 //
 // 该文件将 InteractiveWidgets.swift 中 8 个可复用交互视图包装为真实的
 // WidgetKit Widget 配置，使其出现在主屏幕上并响应点按。状态从 wigplay 的
-// App Group（group.com.wigplay）读取，从而与 App 及小组件间保持数据同步。
+// App Group（group.com.lulujiang）读取，从而与 App 及小组件间保持数据同步。
 //
-// 交互逻辑、动画、数据共享与用户行为与原套件完全一致：
+// 交互逻辑、动画、数据共享与用户行为保持一致：
 // - 开关 / 计数器 / 任务清单 / 习惯打卡 通过持久化 Intent（ToggleIntent /
 //   IncrementIntent）改写 App Group 并在 perform() 中刷新时间线，会实时更新；
 // - 快捷操作 / 计时器 / 评分 / 喝水 使用 ActionIntent，仅广播本地通知并刷新
-//   时间线（与原套件一样不持久化状态），保持原始行为不变。
+//   时间线（不持久化状态），保持原始行为不变。
 //
 // 该文件仅编译进 WigPlayWidget（小组件扩展）Target。
 
@@ -18,7 +17,7 @@ import WidgetKit
 import AppIntents
 
 /// wigplay 工程统一使用的 App Group。
-private let interactiveAppGroup = "group.com.wigplay"
+private let interactiveAppGroup = "group.com.lulujiang"
 
 private func interactiveDefaults() -> UserDefaults? {
     UserDefaults(suiteName: interactiveAppGroup)

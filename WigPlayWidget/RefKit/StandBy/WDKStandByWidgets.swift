@@ -1,7 +1,6 @@
 // WDKStandByWidgets.swift
-// 迁移自 iOS-Widget-Development-Kit/Sources/StandBy/StandByWidgets.swift
 // StandBy（充电架）小组件视图：时钟 / 照片 / 天气 / 日历 / 健身 / 音乐 / 倒计时，
-// 以及 StandByConfiguration 与 StandByOptimized 修饰符。原文件自包含，无外部依赖。
+// 以及 StandByConfiguration 与 StandByOptimized 修饰符，文件自包含，无外部依赖。
 
 import SwiftUI
 

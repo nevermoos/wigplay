@@ -11,8 +11,11 @@ struct WigPlayWidgetBundle: WidgetBundle {
     }
 
     var body: some Widget {
-        // 桌面只暴露这一种小组件（大 / 中 / 小三种尺寸）。
-        // 具体呈现哪种功能，由用户在「编辑组件」时通过「选择组件功能」决定。
+        // 桌面暴露两种小组件：
+        // 1. WigPlayWidget：内置的游戏 / 工具组件，编辑时选「组件功能」。
+        // 2. WigPlayScriptWidget：用户用 JavaScript 自定义界面的脚本组件，
+        //    编辑时选「脚本」，由运行时执行 JSX。
         WigPlayWidget()
+        WigPlayScriptWidget()
     }
 }

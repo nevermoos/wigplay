@@ -20,3 +20,14 @@
 - `project.pbxproj` 含真机签名 DEVELOPMENT_TEAM=S6UKJ5YS9C，**禁止重生成/修改**（会破坏真机
   构建）。所有修复只改 Swift 源文件。
 - git remote: https://gitee.com/nevermoos/wigplay.git，分支 master。
+
+## Ardot 设计可复用要点
+- batch_edit 中子节点 `x/y` 是相对父节点的坐标（不是绝对画布坐标）。把节点挂到非根父级
+  （如组件卡）时，必须用相对父级的坐标，否则会偏移到错误位置——本次高光就因此错位。
+- `effects` 属性 schema 校验较严：尝试数组、`{TYPE:{...}}` map、单对象等结构，最终都
+  被清空或失败。Drop shadow 通过 batch_edit 不易设置；需要悬浮投影时考虑用辅助 frame
+  模拟，或先验证再上设计。
+- 导出 PNG：`export_nodes(nodeIds=[id], format="png", scale=1)` 得到与节点原尺寸一致的
+  图；1024 节点 → 1024×1024 PNG，适合 iOS AppIcon marketing 图。
+- iOS AppIcon 要求（参见技术对接文档）：PNG 无 alpha、1024 marketing 图需带
+  `sRGB IEC61966-2.1` profile、`Contents.json` 中设备条目 `idiom` 必须小写 `"iphone"`。

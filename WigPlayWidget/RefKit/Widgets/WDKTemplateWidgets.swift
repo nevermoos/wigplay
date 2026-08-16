@@ -1,17 +1,13 @@
 // WDKTemplateWidgets.swift
-// 迁移自 iOS-Widget-Development-Kit 的以下源（统一到 RefKit/Widgets）：
-//   - Sources/Widgets/WidgetContentView.swift（10 类小组件的内容视图 + 子视图）
-//   - Sources/Widgets/WidgetViews.swift（底部的数据模型 WeatherData…TravelData）
-//
-// 说明：参考工程的 WeatherWidgetView/CalendarWidgetView… 等“加载器”视图使用
+// 说明：原 WeatherWidgetView/CalendarWidgetView… 等“加载器”视图使用
 // @State + onAppear 模拟异步加载，在 WidgetKit 实际渲染时会长期停留在 Loading 态，
-// 无法作为真正可用的小组件。因此此处仅迁移“内容视图 + 数据模型”（即真实 UI 与数据），
+// 无法作为真正可用的小组件。因此此处仅保留“内容视图 + 数据模型”（即真实 UI 与数据），
 // 并在 WDKWidgetRegistry / WigPlayWidgetBundle 中用静态示例数据将其包装为可用的
 // Widget 配置。配置模型改用 WDKWidgetCustomization（见 WDKConfiguration.swift）。
 
 import SwiftUI
 
-// MARK: - 数据模型（与参考工程 WidgetViews.swift 完全一致）
+// MARK: - 数据模型
 public struct WeatherData {
     public let temperature: Int
     public let condition: String
