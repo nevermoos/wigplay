@@ -61,7 +61,7 @@ public struct PokerTemplate: WidgetGameTemplate {
     }
 }
 
-/// 庄家位置由金色「庄」徽标（SeatNode 的 isDealer）标识；身份标签统一为「你」/ A~E 圆形章。
+/// 身份标签统一为「你」/ A~E 圆形章；大小盲由座位上方徽标标识。
 
 /// 下注药丸文案：显示本轮回合下注额（盲注角色由专门的 blindLabel 单独高亮）。
 fileprivate func betLabel(for i: Int, in game: PokerGame) -> String? {
@@ -114,13 +114,13 @@ fileprivate func stageText(for stage: PokerStage) -> String {
 }
 
 /// 计算玩家座位的屏幕锚点：座位顺序固定不变（人类恒为底中锚点3，AI 依次固定映射到
-/// 顶中→右上→右下→左下→左上）。庄家按钮与小盲/大盲仅在固定座位之间轮转，
+/// 顶中→右上→右下→左下→左上）。小盲/大盲仅在这些固定座位之间轮转，
 /// 不再移动玩家位置，确保「ABCD 座位顺序固定」，盲注每局顺时针同步转动。
 fileprivate func pokerSeatCenters(in game: PokerGame, anchors: [CGPoint]) -> [CGPoint] {
     let humanIdx = game.players.firstIndex(where: { $0.isHuman }) ?? 0
     var centers = Array(repeating: CGPoint.zero, count: 6)
     centers[humanIdx] = anchors[3]
-    // AI 锚点按玩家下标顺序固定映射，不随 dealerIndex 变化，座位保持稳定。
+    // AI 锚点按玩家下标顺序固定映射，座位保持稳定。
     let aiAnchors = [0, 1, 2, 4, 5]
     var k = 0
     for i in 0..<6 where i != humanIdx {
@@ -131,7 +131,7 @@ fileprivate func pokerSeatCenters(in game: PokerGame, anchors: [CGPoint]) -> [CG
 }
 
 // MARK: - LARGE 布局（设计稿「德州扑克 iOS 大号小组件 322」：
-//             人类固定底中、庄家居顶中、四角座位环绕、四角操作按钮、中央底池+公共牌）
+//             人类固定底中、顶中为小盲/大盲轮转起点、四角座位环绕、四角操作按钮、中央底池+公共牌）
 
 private struct PokerLargeBoard: View {
     let game: PokerGame
@@ -163,7 +163,7 @@ private struct PokerLargeBoard: View {
         let seatH      = handCardH + u * 0.112           // ≈62@322（更高，容纳四位下注药丸）
 
         // 6 个屏幕锚点（椭圆牌桌环，对齐设计稿）：
-        // 0=顶中(庄家) 1=右上 2=右下 3=底中(你) 4=左下 5=左上
+        // 0=顶中 1=右上 2=右下 3=底中(你) 4=左下 5=左上
         let anchors: [CGPoint] = [
             CGPoint(x: cx,       y: H * 0.185),  // 顶中
             CGPoint(x: W * 0.855, y: H * 0.375),  // 右上
@@ -200,7 +200,6 @@ private struct PokerLargeBoard: View {
                          seatW: seatW, seatH: seatH,
                          cardSize: CGSize(width: handCardW, height: handCardH),
                          chipFont: chipFont, betFont: betFont,
-                         isDealer: i == game.dealerIndex,
                          betText: betLabel(for: i, in: game),
                          blindText: blindLabel(for: i, in: game),
                          isWinner: game.winnerIndices.contains(i),
@@ -398,7 +397,6 @@ private struct PokerMediumBoard: View {
                          seatW: seatW, seatH: seatH,
                          cardSize: CGSize(width: cardW, height: cardH),
                          chipFont: chipFont, betFont: betFont,
-                         isDealer: i == game.dealerIndex,
                          betText: betLabel(for: i, in: game),
                          blindText: blindLabel(for: i, in: game),
                          isWinner: game.winnerIndices.contains(i),
@@ -614,7 +612,7 @@ private struct RaiseSliderView: View {
     }
 }
 
-// MARK: - 紧凑座位卡（左：手牌；右：金色筹码 + 下注；庄家章 + 你标签）
+// MARK: - 紧凑座位卡（左：手牌；右：金色筹码 + 下注；大小盲标记 + 你标签）
 
 fileprivate struct SeatNode: View {
     let player: PokerPlayer
@@ -627,7 +625,6 @@ fileprivate struct SeatNode: View {
     let cardSize: CGSize
     let chipFont: CGFloat
     let betFont: CGFloat
-    let isDealer: Bool
     let betText: String?
     let blindText: String?
     let isWinner: Bool
@@ -670,7 +667,7 @@ fileprivate struct SeatNode: View {
             // 座位主体（牌面 + 下注）：按玩家状态动态着色（见 seatBackgroundColor），弃牌时底色变浅以清晰反馈。
             Group {
                 // 座位底色：按玩家状态动态分级（已行动/未行动/已弃牌），提供清晰的状态反馈。
-                // 注：座位不再绘制任何描边线圈（白色/金色环均已去除），庄家改由上方的「庄」徽标标识。
+                // 注：座位不绘制任何描边线圈（白色/金色环、庄家徽标均已去除）。
                 RoundedRectangle(cornerRadius: FlatTheme.seatR, style: .continuous)
                     .fill(seatBackgroundColor(for: player))
                     .frame(width: seatW, height: seatH)
@@ -732,16 +729,6 @@ fileprivate struct SeatNode: View {
             // 位置：座位水平正中（seatW/2）、垂直紧贴座位上沿（让徽标压在牌面上方），
             // 确保一眼就能对应到是哪个玩家的状态。
             VStack(spacing: 2) {
-                if isDealer {
-                    // 庄家标识：金色「庄」徽标（替代原先的白色描边环），无边框、不干扰卡牌区域。
-                    Text("庄")
-                        .font(.system(size: max(betFont * 1.0, 11), weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.horizontal, 6).padding(.vertical, 1.5)
-                        .background(Capsule().fill(FlatTheme.chipGold))
-                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
-                }
                 if let blind = blindText {
                     Text(blind)
                         .font(.system(size: max(betFont * 1.05, 11), weight: .bold, design: .rounded))

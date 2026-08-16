@@ -217,7 +217,6 @@ public struct PokerGame: Codable, Equatable {
     public var deck: Deck
     public var stage: PokerStage
     public var currentPlayerIndex: Int
-    public var dealerIndex: Int
     public var smallBlindIndex: Int
     public var bigBlindIndex: Int
     public var currentBet: Int
@@ -239,7 +238,7 @@ public struct PokerGame: Codable, Equatable {
     /// 屏幕顺时针座位顺序（玩家下标）：A(1)→B(2)→C(3)→你(0)→D(4)→E(5)。
     /// 与 Poker.swift 中 pokerSeatCenters 的固定座位映射一致：你恒居底中，
     /// A/B/C 在右侧自上向下、D/E 在左侧自下向上，整体构成顺时针闭环。
-    /// 庄家 / 小盲 / 大盲沿此顺序每局同步顺时针推进一位，且包含人类玩家（不剔除）。
+    /// 小盲 / 大盲沿此顺序每局同步顺时针推进一位，且包含人类玩家（不剔除）。
     static let clockwiseSeatOrder: [Int] = [1, 2, 3, 0, 4, 5]
 
     /// 返回某玩家在顺时针座位顺序上的下一位（到末尾则绕回开头）。
@@ -268,7 +267,6 @@ public struct PokerGame: Codable, Equatable {
         self.deck = Deck()
         self.stage = .handover
         self.currentPlayerIndex = 0
-        self.dealerIndex = 0
         self.smallBlindIndex = 0
         self.bigBlindIndex = 0
         self.currentBet = 0
@@ -360,11 +358,10 @@ public struct PokerGame: Codable, Equatable {
         self.pendingRaise = 0
         handNumber += 1
 
-        // 盲注轮转：沿屏幕顺时针座位顺序（clockwiseSeatOrder）每局整体推进一位。
-        // 庄家顺时针下一位为小盲，小盲顺时针下一位为大盲（大盲恒为小盲顺时针下一位）；
-        // 因此每局 大盲走到顺时针下一位、小盲走到上一手大盲的位置，二者同步转动，且包含人类玩家。
-        dealerIndex = Self.nextClockwise(dealerIndex)
-        smallBlindIndex = Self.nextClockwise(dealerIndex)
+        // 盲注轮转：沿屏幕顺时针座位顺序（clockwiseSeatOrder）每局推进一位。
+        // 小盲顺时针走到下一位（即上一手大盲的位置），大盲恒为小盲顺时针下一位，
+        // 二者同步转动且包含人类玩家。
+        smallBlindIndex = Self.nextClockwise(smallBlindIndex)
         bigBlindIndex = Self.nextClockwise(smallBlindIndex)
 
         // 电脑玩家筹码归零后本手自动弃牌（不发放盲注、不参战）。
@@ -402,7 +399,6 @@ public struct PokerGame: Codable, Equatable {
         for i in 0..<players.count {
             players[i].chips = Self.startingChips
         }
-        dealerIndex = 0
         handNumber = 0
         self.winnerIndices = []
         self.pendingRaise = 0
@@ -547,7 +543,7 @@ public struct PokerGame: Codable, Equatable {
             resolve()
             return
         }
-        currentPlayerIndex = Self.nextClockwise(dealerIndex)
+        currentPlayerIndex = smallBlindIndex
         advanceToFirstActor()
     }
 
